@@ -1,0 +1,356 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [6 0 R 8 0 R 10 0 R 12 0 R] /Count 4 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Length 5534 >>
+stream
+0.078 0.196 0.290 rg 0.00 682.00 612.00 110.00 re f
+BT 1.000 1.000 1.000 rg /F2 22 Tf 50.00 740.00 Td (SEO + AI-Search Audit) Tj ET
+BT 0.812 0.878 0.933 rg /F1 11 Tf 50.00 718.00 Td (http://127.0.0.1:35209/) Tj ET
+BT 0.812 0.878 0.933 rg /F1 9 Tf 50.00 700.00 Td (Audited 2026-12-03  -  Joe's Plumbing \(DEMO\)) Tj ET
+0.761 0.231 0.165 rg 50.00 562.00 120.00 90.00 re f
+BT 1.000 1.000 1.000 rg /F2 40 Tf 86.43 600.00 Td (28) Tj ET
+BT 1.000 1.000 1.000 rg /F2 12 Tf 86.67 576.00 Td (Grade F) Tj ET
+BT 0.102 0.102 0.102 rg /F2 10 Tf 195.00 635.00 Td (Titles & on-page) Tj ET
+0.933 0.933 0.933 rg 195.00 622.00 327.00 7.00 re f
+0.761 0.231 0.165 rg 195.00 622.00 130.80 7.00 re f
+BT 0.761 0.231 0.165 rg /F2 10 Tf 530.00 622.00 Td (40) Tj ET
+BT 0.102 0.102 0.102 rg /F2 10 Tf 195.00 609.00 Td (Structured data) Tj ET
+0.933 0.933 0.933 rg 195.00 596.00 327.00 7.00 re f
+0.761 0.231 0.165 rg 195.00 596.00 9.81 7.00 re f
+BT 0.761 0.231 0.165 rg /F2 10 Tf 530.00 596.00 Td (3) Tj ET
+BT 0.102 0.102 0.102 rg /F2 10 Tf 195.00 583.00 Td (Speed & technical) Tj ET
+0.933 0.933 0.933 rg 195.00 570.00 327.00 7.00 re f
+0.761 0.231 0.165 rg 195.00 570.00 150.42 7.00 re f
+BT 0.761 0.231 0.165 rg /F2 10 Tf 530.00 570.00 Td (46) Tj ET
+BT 0.102 0.102 0.102 rg /F2 10 Tf 195.00 557.00 Td (Local listings) Tj ET
+0.933 0.933 0.933 rg 195.00 544.00 327.00 7.00 re f
+0.761 0.231 0.165 rg 195.00 544.00 75.21 7.00 re f
+BT 0.761 0.231 0.165 rg /F2 10 Tf 530.00 544.00 Td (23) Tj ET
+BT 0.102 0.102 0.102 rg /F2 10 Tf 195.00 531.00 Td (AI-search readiness) Tj ET
+0.933 0.933 0.933 rg 195.00 518.00 327.00 7.00 re f
+0.761 0.231 0.165 rg 195.00 518.00 98.10 7.00 re f
+BT 0.761 0.231 0.165 rg /F2 10 Tf 530.00 518.00 Td (30) Tj ET
+BT 0.078 0.196 0.290 rg /F2 14 Tf 50.00 483.10 Td (Summary) Tj ET
+BT 0.102 0.102 0.102 rg /F1 10.5 Tf 50.00 466.93 Td (Overall score 28/100 \(grade F\). Strongest area: Speed & technical \(46\). Weakest area: Structured data \(3\). 17) Tj ET
+BT 0.102 0.102 0.102 rg /F1 10.5 Tf 50.00 452.75 Td (check\(s\) failed outright. The single highest-impact fix is: localbusiness type.) Tj ET
+BT 0.078 0.196 0.290 rg /F2 14 Tf 50.00 423.85 Td (Top fixes, in order of impact) Tj ET
+BT 0.102 0.102 0.102 rg /F2 10.5 Tf 50.00 407.68 Td (1. LocalBusiness type \(Structured data\)) Tj ET
+BT 0.400 0.400 0.400 rg /F1 10 Tf 64.00 394.18 Td (Use the most specific LocalBusiness subtype \(e.g., Dentist, Plumber, Restaurant\).) Tj ET
+BT 0.102 0.102 0.102 rg /F2 10.5 Tf 50.00 376.00 Td (2. Name, address, phone in schema \(Structured data\)) Tj ET
+BT 0.400 0.400 0.400 rg /F1 10 Tf 64.00 362.50 Td (Include name, full PostalAddress and telephone in the LocalBusiness node.) Tj ET
+BT 0.102 0.102 0.102 rg /F2 10.5 Tf 50.00 344.32 Td (3. HTTPS \(Speed & technical\)) Tj ET
+BT 0.400 0.400 0.400 rg /F1 10 Tf 64.00 330.82 Td (Serve the site over HTTPS with a redirect from HTTP.) Tj ET
+BT 0.102 0.102 0.102 rg /F2 10.5 Tf 50.00 312.65 Td (4. Click-to-call link \(Local listings\)) Tj ET
+BT 0.400 0.400 0.400 rg /F1 10 Tf 64.00 299.15 Td (Make the phone number a tel: link in the header.) Tj ET
+BT 0.102 0.102 0.102 rg /F2 10.5 Tf 50.00 280.97 Td (5. Meta description \(Titles & on-page\)) Tj ET
+BT 0.400 0.400 0.400 rg /F1 10 Tf 64.00 267.47 Td (Add a 70-160 character description with the service, city and a call to action.) Tj ET
+BT 0.102 0.102 0.102 rg /F2 10.5 Tf 50.00 249.30 Td (6. Mobile viewport \(Titles & on-page\)) Tj ET
+BT 0.400 0.400 0.400 rg /F1 10 Tf 64.00 235.80 Td (Add <meta name="viewport" content="width=device-width, initial-scale=1">.) Tj ET
+0.953 0.965 0.976 rg 50.00 193.80 512.00 24.00 re f
+BT 0.078 0.196 0.290 rg /F2 13 Tf 58.00 200.80 Td (Titles & on-page) Tj ET
+BT 0.761 0.231 0.165 rg /F2 11 Tf 469.09 200.80 Td (40/100  Grade F) Tj ET
+0.816 0.541 0.000 rg 50.00 172.80 38.00 13.00 re f
+BT 1.000 1.000 1.000 rg /F2 7.5 Tf 56.86 176.80 Td (WARN) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 175.80 Td (Title tag) Tj ET
+BT 0.102 0.102 0.102 rg /F1 9 Tf 240.00 175.80 Td ("Home" \(4 chars\)) Tj ET
+BT 0.400 0.400 0.400 rg /F1 9 Tf 240.00 163.80 Td (Fix: Write a 30-60 character title: primary service + city + brand.) Tj ET
+0.886 0.886 0.886 rg 50.00 156.80 512.00 0.60 re f
+0.761 0.231 0.165 rg 50.00 138.80 38.00 13.00 re f
+BT 1.000 1.000 1.000 rg /F2 7.5 Tf 60.60 142.80 Td (FAIL) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 141.80 Td (Meta description) Tj ET
+BT 0.102 0.102 0.102 rg /F1 9 Tf 240.00 141.80 Td (Missing) Tj ET
+BT 0.400 0.400 0.400 rg /F1 9 Tf 240.00 129.80 Td (Fix: Add a 70-160 character description with the service, city and a call to action.) Tj ET
+0.886 0.886 0.886 rg 50.00 122.80 512.00 0.60 re f
+0.816 0.541 0.000 rg 50.00 104.80 38.00 13.00 re f
+BT 1.000 1.000 1.000 rg /F2 7.5 Tf 56.86 108.80 Td (WARN) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 107.80 Td (Single H1) Tj ET
+BT 0.102 0.102 0.102 rg /F1 9 Tf 240.00 107.80 Td (2 H1: "Welcome") Tj ET
+BT 0.400 0.400 0.400 rg /F1 9 Tf 240.00 95.80 Td (Fix: Use exactly one H1 that names the main service.) Tj ET
+0.886 0.886 0.886 rg 50.00 88.80 512.00 0.60 re f
+0.816 0.541 0.000 rg 50.00 70.80 38.00 13.00 re f
+BT 1.000 1.000 1.000 rg /F2 7.5 Tf 56.86 74.80 Td (WARN) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 73.80 Td (Canonical URL) Tj ET
+BT 0.102 0.102 0.102 rg /F1 9 Tf 240.00 73.80 Td (Missing) Tj ET
+BT 0.400 0.400 0.400 rg /F1 9 Tf 240.00 61.80 Td (Fix: Add <link rel="canonical"> to prevent duplicate-URL dilution.) Tj ET
+0.886 0.886 0.886 rg 50.00 54.80 512.00 0.60 re f
+BT 0.5 0.5 0.5 rg /F1 8 Tf 50 25 Td (Page 1 of 4) Tj ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 5 0 R >>
+endobj
+7 0 obj
+<< /Length 8122 >>
+stream
+0.122 0.561 0.306 rg 50.00 727.00 38.00 13.00 re f
+BT 1.000 1.000 1.000 rg /F2 7.5 Tf 58.39 731.00 Td (PASS) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 730.00 Td (Indexable \(no noindex\)) Tj ET
+BT 0.102 0.102 0.102 rg /F1 9 Tf 240.00 730.00 Td (No robots meta) Tj ET
+0.886 0.886 0.886 rg 50.00 723.00 512.00 0.60 re f
+0.816 0.541 0.000 rg 50.00 705.00 38.00 13.00 re f
+BT 1.000 1.000 1.000 rg /F2 7.5 Tf 56.86 709.00 Td (WARN) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 708.00 Td (HTML lang attribute) Tj ET
+BT 0.102 0.102 0.102 rg /F1 9 Tf 240.00 708.00 Td (Missing) Tj ET
+BT 0.400 0.400 0.400 rg /F1 9 Tf 240.00 696.00 Td (Fix: Set <html lang="en"> \(or the right language\).) Tj ET
+0.886 0.886 0.886 rg 50.00 689.00 512.00 0.60 re f
+0.761 0.231 0.165 rg 50.00 671.00 38.00 13.00 re f
+BT 1.000 1.000 1.000 rg /F2 7.5 Tf 60.60 675.00 Td (FAIL) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 674.00 Td (Mobile viewport) Tj ET
+BT 0.102 0.102 0.102 rg /F1 9 Tf 240.00 674.00 Td (Missing) Tj ET
+BT 0.400 0.400 0.400 rg /F1 9 Tf 240.00 662.00 Td (Fix: Add <meta name="viewport" content="width=device-width, initial-scale=1">.) Tj ET
+0.886 0.886 0.886 rg 50.00 655.00 512.00 0.60 re f
+0.761 0.231 0.165 rg 50.00 637.00 38.00 13.00 re f
+BT 1.000 1.000 1.000 rg /F2 7.5 Tf 60.60 641.00 Td (FAIL) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 640.00 Td (Social preview \(Open) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 628.00 Td (Graph\)) Tj ET
+BT 0.102 0.102 0.102 rg /F1 9 Tf 240.00 640.00 Td (og:title no, og:image no) Tj ET
+BT 0.400 0.400 0.400 rg /F1 9 Tf 240.00 628.00 Td (Fix: Add og:title, og:description and og:image so shares look professional.) Tj ET
+0.886 0.886 0.886 rg 50.00 621.00 512.00 0.60 re f
+0.761 0.231 0.165 rg 50.00 603.00 38.00 13.00 re f
+BT 1.000 1.000 1.000 rg /F2 7.5 Tf 60.60 607.00 Td (FAIL) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 606.00 Td (Image alt text) Tj ET
+BT 0.102 0.102 0.102 rg /F1 9 Tf 240.00 606.00 Td (2/2 images missing alt) Tj ET
+BT 0.400 0.400 0.400 rg /F1 9 Tf 240.00 594.00 Td (Fix: Describe every meaningful image in its alt attribute.) Tj ET
+0.886 0.886 0.886 rg 50.00 587.00 512.00 0.60 re f
+0.953 0.965 0.976 rg 50.00 546.00 512.00 24.00 re f
+BT 0.078 0.196 0.290 rg /F2 13 Tf 58.00 553.00 Td (Structured data) Tj ET
+BT 0.761 0.231 0.165 rg /F2 11 Tf 475.57 553.00 Td (3/100  Grade F) Tj ET
+0.761 0.231 0.165 rg 50.00 525.00 38.00 13.00 re f
+BT 1.000 1.000 1.000 rg /F2 7.5 Tf 60.60 529.00 Td (FAIL) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 528.00 Td (Structured data present) Tj ET
+BT 0.102 0.102 0.102 rg /F1 9 Tf 240.00 528.00 Td (None) Tj ET
+BT 0.400 0.400 0.400 rg /F1 9 Tf 240.00 516.00 Td (Fix: Add JSON-LD structured data \(LocalBusiness or the right subtype\).) Tj ET
+0.886 0.886 0.886 rg 50.00 509.00 512.00 0.60 re f
+0.761 0.231 0.165 rg 50.00 491.00 38.00 13.00 re f
+BT 1.000 1.000 1.000 rg /F2 7.5 Tf 60.60 495.00 Td (FAIL) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 494.00 Td (JSON-LD parses) Tj ET
+BT 0.102 0.102 0.102 rg /F1 9 Tf 240.00 494.00 Td (1 block\(s\) failed to parse) Tj ET
+BT 0.400 0.400 0.400 rg /F1 9 Tf 240.00 482.00 Td (Fix: Fix the JSON syntax in ld+json blocks.) Tj ET
+0.886 0.886 0.886 rg 50.00 475.00 512.00 0.60 re f
+0.761 0.231 0.165 rg 50.00 457.00 38.00 13.00 re f
+BT 1.000 1.000 1.000 rg /F2 7.5 Tf 60.60 461.00 Td (FAIL) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 460.00 Td (LocalBusiness type) Tj ET
+BT 0.102 0.102 0.102 rg /F1 9 Tf 240.00 460.00 Td (Missing) Tj ET
+BT 0.400 0.400 0.400 rg /F1 9 Tf 240.00 448.00 Td (Fix: Use the most specific LocalBusiness subtype \(e.g., Dentist, Plumber,) Tj ET
+BT 0.400 0.400 0.400 rg /F1 9 Tf 240.00 436.00 Td (Restaurant\).) Tj ET
+0.886 0.886 0.886 rg 50.00 429.00 512.00 0.60 re f
+0.761 0.231 0.165 rg 50.00 411.00 38.00 13.00 re f
+BT 1.000 1.000 1.000 rg /F2 7.5 Tf 60.60 415.00 Td (FAIL) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 414.00 Td (Name, address, phone in) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 402.00 Td (schema) Tj ET
+BT 0.102 0.102 0.102 rg /F1 9 Tf 240.00 414.00 Td (No LocalBusiness node) Tj ET
+BT 0.400 0.400 0.400 rg /F1 9 Tf 240.00 402.00 Td (Fix: Include name, full PostalAddress and telephone in the LocalBusiness node.) Tj ET
+0.886 0.886 0.886 rg 50.00 395.00 512.00 0.60 re f
+0.761 0.231 0.165 rg 50.00 377.00 38.00 13.00 re f
+BT 1.000 1.000 1.000 rg /F2 7.5 Tf 60.60 381.00 Td (FAIL) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 380.00 Td (Opening hours) Tj ET
+BT 0.102 0.102 0.102 rg /F1 9 Tf 240.00 380.00 Td (Missing) Tj ET
+BT 0.400 0.400 0.400 rg /F1 9 Tf 240.00 368.00 Td (Fix: Add openingHoursSpecification.) Tj ET
+0.886 0.886 0.886 rg 50.00 361.00 512.00 0.60 re f
+0.761 0.231 0.165 rg 50.00 343.00 38.00 13.00 re f
+BT 1.000 1.000 1.000 rg /F2 7.5 Tf 60.60 347.00 Td (FAIL) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 346.00 Td (Geo coordinates) Tj ET
+BT 0.102 0.102 0.102 rg /F1 9 Tf 240.00 346.00 Td (Missing) Tj ET
+BT 0.400 0.400 0.400 rg /F1 9 Tf 240.00 334.00 Td (Fix: Add geo \(latitude/longitude\).) Tj ET
+0.886 0.886 0.886 rg 50.00 327.00 512.00 0.60 re f
+0.761 0.231 0.165 rg 50.00 309.00 38.00 13.00 re f
+BT 1.000 1.000 1.000 rg /F2 7.5 Tf 60.60 313.00 Td (FAIL) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 312.00 Td (sameAs profile links) Tj ET
+BT 0.102 0.102 0.102 rg /F1 9 Tf 240.00 312.00 Td (0 link\(s\)) Tj ET
+BT 0.400 0.400 0.400 rg /F1 9 Tf 240.00 300.00 Td (Fix: List the Google Business Profile, Yelp, Facebook, etc. in sameAs.) Tj ET
+0.886 0.886 0.886 rg 50.00 293.00 512.00 0.60 re f
+0.816 0.541 0.000 rg 50.00 275.00 38.00 13.00 re f
+BT 1.000 1.000 1.000 rg /F2 7.5 Tf 56.86 279.00 Td (WARN) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 278.00 Td (Review / rating markup) Tj ET
+BT 0.102 0.102 0.102 rg /F1 9 Tf 240.00 278.00 Td (None found) Tj ET
+BT 0.400 0.400 0.400 rg /F1 9 Tf 240.00 266.00 Td (Fix: Mark up genuine, first-party reviews only \(Google ignores self-serving) Tj ET
+BT 0.400 0.400 0.400 rg /F1 9 Tf 240.00 254.00 Td (LocalBusiness ratings for stars, but AI engines read them\).) Tj ET
+0.886 0.886 0.886 rg 50.00 247.00 512.00 0.60 re f
+0.953 0.965 0.976 rg 50.00 206.00 512.00 24.00 re f
+BT 0.078 0.196 0.290 rg /F2 13 Tf 58.00 213.00 Td (Speed & technical) Tj ET
+BT 0.761 0.231 0.165 rg /F2 11 Tf 469.09 213.00 Td (46/100  Grade F) Tj ET
+0.122 0.561 0.306 rg 50.00 185.00 38.00 13.00 re f
+BT 1.000 1.000 1.000 rg /F2 7.5 Tf 58.39 189.00 Td (PASS) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 188.00 Td (Server response \(TTFB\)) Tj ET
+BT 0.102 0.102 0.102 rg /F1 9 Tf 240.00 188.00 Td (3 ms) Tj ET
+0.886 0.886 0.886 rg 50.00 181.00 512.00 0.60 re f
+0.122 0.561 0.306 rg 50.00 163.00 38.00 13.00 re f
+BT 1.000 1.000 1.000 rg /F2 7.5 Tf 58.39 167.00 Td (PASS) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 166.00 Td (HTML weight) Tj ET
+BT 0.102 0.102 0.102 rg /F1 9 Tf 240.00 166.00 Td (1 KB) Tj ET
+0.886 0.886 0.886 rg 50.00 159.00 512.00 0.60 re f
+0.604 0.604 0.604 rg 50.00 141.00 38.00 13.00 re f
+BT 1.000 1.000 1.000 rg /F2 7.5 Tf 62.37 145.00 Td (N/A) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 144.00 Td (Text compression) Tj ET
+BT 0.102 0.102 0.102 rg /F1 9 Tf 240.00 144.00 Td (none) Tj ET
+0.886 0.886 0.886 rg 50.00 137.00 512.00 0.60 re f
+0.761 0.231 0.165 rg 50.00 119.00 38.00 13.00 re f
+BT 1.000 1.000 1.000 rg /F2 7.5 Tf 60.60 123.00 Td (FAIL) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 122.00 Td (Render-blocking scripts) Tj ET
+BT 0.102 0.102 0.102 rg /F1 9 Tf 240.00 122.00 Td (3 blocking of 3 external) Tj ET
+BT 0.400 0.400 0.400 rg /F1 9 Tf 240.00 110.00 Td (Fix: Add defer/async to non-critical scripts.) Tj ET
+0.886 0.886 0.886 rg 50.00 103.00 512.00 0.60 re f
+0.816 0.541 0.000 rg 50.00 85.00 38.00 13.00 re f
+BT 1.000 1.000 1.000 rg /F2 7.5 Tf 56.86 89.00 Td (WARN) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 88.00 Td (Stylesheet count) Tj ET
+BT 0.102 0.102 0.102 rg /F1 9 Tf 240.00 88.00 Td (4 stylesheet\(s\)) Tj ET
+BT 0.400 0.400 0.400 rg /F1 9 Tf 240.00 76.00 Td (Fix: Combine CSS and inline the critical path.) Tj ET
+0.886 0.886 0.886 rg 50.00 69.00 512.00 0.60 re f
+BT 0.5 0.5 0.5 rg /F1 8 Tf 50 25 Td (Page 2 of 4) Tj ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 7 0 R >>
+endobj
+9 0 obj
+<< /Length 6875 >>
+stream
+0.604 0.604 0.604 rg 50.00 727.00 38.00 13.00 re f
+BT 1.000 1.000 1.000 rg /F2 7.5 Tf 62.37 731.00 Td (N/A) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 730.00 Td (Lazy-loaded images) Tj ET
+BT 0.102 0.102 0.102 rg /F1 9 Tf 240.00 730.00 Td (0/2 lazy) Tj ET
+0.886 0.886 0.886 rg 50.00 723.00 512.00 0.60 re f
+0.761 0.231 0.165 rg 50.00 705.00 38.00 13.00 re f
+BT 1.000 1.000 1.000 rg /F2 7.5 Tf 60.60 709.00 Td (FAIL) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 708.00 Td (HTTPS) Tj ET
+BT 0.102 0.102 0.102 rg /F1 9 Tf 240.00 708.00 Td (http://127.0.0.1:35209/) Tj ET
+BT 0.400 0.400 0.400 rg /F1 9 Tf 240.00 696.00 Td (Fix: Serve the site over HTTPS with a redirect from HTTP.) Tj ET
+0.886 0.886 0.886 rg 50.00 689.00 512.00 0.60 re f
+0.953 0.965 0.976 rg 50.00 648.00 512.00 24.00 re f
+BT 0.078 0.196 0.290 rg /F2 13 Tf 58.00 655.00 Td (Local listings) Tj ET
+BT 0.761 0.231 0.165 rg /F2 11 Tf 469.09 655.00 Td (23/100  Grade F) Tj ET
+0.761 0.231 0.165 rg 50.00 627.00 38.00 13.00 re f
+BT 1.000 1.000 1.000 rg /F2 7.5 Tf 60.60 631.00 Td (FAIL) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 630.00 Td (Click-to-call link) Tj ET
+BT 0.102 0.102 0.102 rg /F1 9 Tf 240.00 630.00 Td (No tel: link) Tj ET
+BT 0.400 0.400 0.400 rg /F1 9 Tf 240.00 618.00 Td (Fix: Make the phone number a tel: link in the header.) Tj ET
+0.886 0.886 0.886 rg 50.00 611.00 512.00 0.60 re f
+0.604 0.604 0.604 rg 50.00 593.00 38.00 13.00 re f
+BT 1.000 1.000 1.000 rg /F2 7.5 Tf 62.37 597.00 Td (N/A) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 596.00 Td (Phone matches schema) Tj ET
+BT 0.102 0.102 0.102 rg /F1 9 Tf 240.00 596.00 Td (No schema phone) Tj ET
+0.886 0.886 0.886 rg 50.00 589.00 512.00 0.60 re f
+0.816 0.541 0.000 rg 50.00 571.00 38.00 13.00 re f
+BT 1.000 1.000 1.000 rg /F2 7.5 Tf 56.86 575.00 Td (WARN) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 574.00 Td (Map / directions) Tj ET
+BT 0.102 0.102 0.102 rg /F1 9 Tf 240.00 574.00 Td (None) Tj ET
+BT 0.400 0.400 0.400 rg /F1 9 Tf 240.00 562.00 Td (Fix: Embed a Google map or link to directions.) Tj ET
+0.886 0.886 0.886 rg 50.00 555.00 512.00 0.60 re f
+0.816 0.541 0.000 rg 50.00 537.00 38.00 13.00 re f
+BT 1.000 1.000 1.000 rg /F2 7.5 Tf 56.86 541.00 Td (WARN) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 540.00 Td (Google Business Profile) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 528.00 Td (linked) Tj ET
+BT 0.102 0.102 0.102 rg /F1 9 Tf 240.00 540.00 Td (Not linked from site) Tj ET
+BT 0.400 0.400 0.400 rg /F1 9 Tf 240.00 528.00 Td (Fix: Link your Google Business Profile \(reviews link or map link\) from the site) Tj ET
+BT 0.400 0.400 0.400 rg /F1 9 Tf 240.00 516.00 Td (and sameAs.) Tj ET
+0.886 0.886 0.886 rg 50.00 509.00 512.00 0.60 re f
+0.761 0.231 0.165 rg 50.00 491.00 38.00 13.00 re f
+BT 1.000 1.000 1.000 rg /F2 7.5 Tf 60.60 495.00 Td (FAIL) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 494.00 Td (Directory listings referenced) Tj ET
+BT 0.102 0.102 0.102 rg /F1 9 Tf 240.00 494.00 Td (None) Tj ET
+BT 0.400 0.400 0.400 rg /F1 9 Tf 240.00 482.00 Td (Fix: Claim and link Google, Apple Maps, Bing, Yelp and your top industry) Tj ET
+BT 0.400 0.400 0.400 rg /F1 9 Tf 240.00 470.00 Td (directory.) Tj ET
+0.886 0.886 0.886 rg 50.00 463.00 512.00 0.60 re f
+0.953 0.965 0.976 rg 50.00 422.00 512.00 24.00 re f
+BT 0.078 0.196 0.290 rg /F2 13 Tf 58.00 429.00 Td (AI-search readiness) Tj ET
+BT 0.761 0.231 0.165 rg /F2 11 Tf 469.09 429.00 Td (30/100  Grade F) Tj ET
+0.816 0.541 0.000 rg 50.00 401.00 38.00 13.00 re f
+BT 1.000 1.000 1.000 rg /F2 7.5 Tf 56.86 405.00 Td (WARN) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 404.00 Td (AI crawlers allowed) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 392.00 Td (\(robots.txt\)) Tj ET
+BT 0.102 0.102 0.102 rg /F1 9 Tf 240.00 404.00 Td (Blocked: GPTBot, ClaudeBot, PerplexityBot) Tj ET
+BT 0.400 0.400 0.400 rg /F1 9 Tf 240.00 392.00 Td (Fix: Allow GPTBot/OAI-SearchBot, ClaudeBot, PerplexityBot and) Tj ET
+BT 0.400 0.400 0.400 rg /F1 9 Tf 240.00 380.00 Td (Google-Extended unless you have a reason not to.) Tj ET
+0.886 0.886 0.886 rg 50.00 373.00 512.00 0.60 re f
+0.816 0.541 0.000 rg 50.00 355.00 38.00 13.00 re f
+BT 1.000 1.000 1.000 rg /F2 7.5 Tf 56.86 359.00 Td (WARN) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 358.00 Td (llms.txt published) Tj ET
+BT 0.102 0.102 0.102 rg /F1 9 Tf 240.00 358.00 Td (Not found) Tj ET
+BT 0.400 0.400 0.400 rg /F1 9 Tf 240.00 346.00 Td (Fix: Publish /llms.txt summarizing services, areas served, hours and booking) Tj ET
+BT 0.400 0.400 0.400 rg /F1 9 Tf 240.00 334.00 Td (link. \(Emerging convention; low cost.\)) Tj ET
+0.886 0.886 0.886 rg 50.00 327.00 512.00 0.60 re f
+0.816 0.541 0.000 rg 50.00 309.00 38.00 13.00 re f
+BT 1.000 1.000 1.000 rg /F2 7.5 Tf 56.86 313.00 Td (WARN) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 312.00 Td (XML sitemap) Tj ET
+BT 0.102 0.102 0.102 rg /F1 9 Tf 240.00 312.00 Td (Not found at /sitemap.xml or in robots.txt) Tj ET
+BT 0.400 0.400 0.400 rg /F1 9 Tf 240.00 300.00 Td (Fix: Publish a sitemap and reference it in robots.txt.) Tj ET
+0.886 0.886 0.886 rg 50.00 293.00 512.00 0.60 re f
+0.761 0.231 0.165 rg 50.00 275.00 38.00 13.00 re f
+BT 1.000 1.000 1.000 rg /F2 7.5 Tf 60.60 279.00 Td (FAIL) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 278.00 Td (Q&A content \(answerable) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 266.00 Td (by AI\)) Tj ET
+BT 0.102 0.102 0.102 rg /F1 9 Tf 240.00 278.00 Td (0 question heading\(s\)) Tj ET
+BT 0.400 0.400 0.400 rg /F1 9 Tf 240.00 266.00 Td (Fix: Add an FAQ section that answers real customer questions \(price, insurance,) Tj ET
+BT 0.400 0.400 0.400 rg /F1 9 Tf 240.00 254.00 Td (hours, area\).) Tj ET
+0.886 0.886 0.886 rg 50.00 247.00 512.00 0.60 re f
+0.761 0.231 0.165 rg 50.00 229.00 38.00 13.00 re f
+BT 1.000 1.000 1.000 rg /F2 7.5 Tf 60.60 233.00 Td (FAIL) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 232.00 Td (Content depth) Tj ET
+BT 0.102 0.102 0.102 rg /F1 9 Tf 240.00 232.00 Td (11 words) Tj ET
+BT 0.400 0.400 0.400 rg /F1 9 Tf 240.00 220.00 Td (Fix: AI answers quote specific, factual pages. Add service details, prices/ranges,) Tj ET
+BT 0.400 0.400 0.400 rg /F1 9 Tf 240.00 208.00 Td (areas served.) Tj ET
+0.886 0.886 0.886 rg 50.00 201.00 512.00 0.60 re f
+0.816 0.541 0.000 rg 50.00 183.00 38.00 13.00 re f
+BT 1.000 1.000 1.000 rg /F2 7.5 Tf 56.86 187.00 Td (WARN) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 186.00 Td (Entity clarity) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 174.00 Td (\(who/where/what\)) Tj ET
+BT 0.102 0.102 0.102 rg /F1 9 Tf 240.00 186.00 Td (Schema + title + H1 agree on business and service) Tj ET
+BT 0.400 0.400 0.400 rg /F1 9 Tf 240.00 174.00 Td (Fix: Make the business name, service and city unambiguous in title, H1 and) Tj ET
+BT 0.400 0.400 0.400 rg /F1 9 Tf 240.00 162.00 Td (schema.) Tj ET
+0.886 0.886 0.886 rg 50.00 155.00 512.00 0.60 re f
+BT 0.5 0.5 0.5 rg /F1 8 Tf 50 25 Td (Page 3 of 4) Tj ET
+endstream
+endobj
+10 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 9 0 R >>
+endobj
+11 0 obj
+<< /Length 1189 >>
+stream
+BT 0.078 0.196 0.290 rg /F2 12 Tf 50.00 709.80 Td (What this report does and does not measure) Tj ET
+BT 0.400 0.400 0.400 rg /F1 9 Tf 50.00 695.65 Td (- Local listings are judged from on-site signals \(links, schema, NAP\). Listing accuracy on Google, Apple, Bing and Yelp is not) Tj ET
+BT 0.400 0.400 0.400 rg /F1 9 Tf 50.00 683.50 Td (verified by this report.) Tj ET
+BT 0.400 0.400 0.400 rg /F1 9 Tf 50.00 669.35 Td (- AI-search readiness measures whether AI engines can crawl, understand and quote the site. It does not measure how often) Tj ET
+BT 0.400 0.400 0.400 rg /F1 9 Tf 50.00 657.20 Td (the business is cited in AI answers today.) Tj ET
+BT 0.400 0.400 0.400 rg /F1 9 Tf 50.00 643.05 Td (- Speed uses server timing from one request. Lighthouse lab data is included only when the free PageSpeed Insights API) Tj ET
+BT 0.400 0.400 0.400 rg /F1 9 Tf 50.00 630.90 Td (responded.) Tj ET
+BT 0.400 0.400 0.400 rg /F1 9 Tf 50.00 616.75 Td (- Rankings, backlinks and traffic are out of scope.) Tj ET
+BT 0.604 0.604 0.604 rg /F1 8.5 Tf 50.00 603.28 Td (Generated by the Open Empire SEO/GEO audit agent. Cost of this audit: $0.) Tj ET
+BT 0.5 0.5 0.5 rg /F1 8 Tf 50 25 Td (Page 4 of 4) Tj ET
+endstream
+endobj
+12 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 11 0 R >>
+endobj
+xref
+0 13
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000141 00000 n 
+0000000238 00000 n 
+0000000340 00000 n 
+0000005926 00000 n 
+0000006062 00000 n 
+0000014236 00000 n 
+0000014372 00000 n 
+0000021299 00000 n 
+0000021436 00000 n 
+0000022678 00000 n 
+trailer
+<< /Size 13 /Root 1 0 R >>
+startxref
+22816
+%%EOF

@@ -1,0 +1,12 @@
+{
+  "name": "task-01-appointment-recovery",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Missed-appointment recovery: email + WhatsApp, no SMS, $0 by default.",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "demo": "node recover.mjs --config config.example.json --input data/sample-appointments.csv --now 2026-12-03T18:00:00Z --out ./logs/task-01-build",
+    "test": "node --test \"test/*.test.mjs\""
+  }
+}
