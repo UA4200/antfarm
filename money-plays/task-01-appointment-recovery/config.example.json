@@ -6,7 +6,7 @@
     "from_email": "frontdesk@example.com",
     "reply_to": "frontdesk@example.com"
   },
-  "timezone": "America/New_York",
+  "timezone": "America/Chicago",
   "quiet_hours": { "start": "20:00", "end": "08:30" },
   "statuses_to_recover": ["no_show", "missed", "cancelled"],
   "sequence": [

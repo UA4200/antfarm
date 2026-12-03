@@ -59,3 +59,30 @@ test('good fixture outscores poor fixture end-to-end, and PDFs are valid', async
     assert.match(pt.stdout, new RegExp(`${r.overall}`));
   }
 });
+
+test('markdown queue parsing, next-N cursor and teaser file', async () => {
+  const { parseQueue } = await import('../audit.mjs');
+  const q = parseQueue('# Queue\n\n- https://a.example.com/\n1. [ ] `b.example.org`\n* [Shop](https://c.example.net/x).\nnotes about the week\n- https://a.example.com/\n');
+  assert.deepEqual(q, ['https://a.example.com/', 'b.example.org', 'https://c.example.net/x']);
+
+  const { srv, url } = await serve('poor');
+  try {
+    const dir = mkdtempSync(join(tmpdir(), 'q-'));
+    const queue = join(dir, 'queue.md'), cursor = join(dir, '.cursor'), out = join(dir, 'out');
+    writeFileSync(queue, `- ${url}\n- ${url}/second\n`);
+    // async child: the fixture server lives in this process, so spawnSync would deadlock it
+    const { execFile } = await import('node:child_process');
+    const run = () => new Promise((res) => execFile(process.execPath, ['audit.mjs', '--urls', queue, '--limit', '1', '--cursor', cursor, '--teasers', '--out', out],
+      (err, stdout) => res({ status: err ? err.code ?? 1 : 0, stdout })));
+    assert.equal((await run()).status, 0);
+    assert.equal((await run()).status, 0);
+    const third = await run();
+    assert.match(third.stdout, /Queue empty/);
+    const { readFileSync, readdirSync } = await import('node:fs');
+    assert.equal(readFileSync(cursor, 'utf8').trim().split('\n').length, 2);
+    const t = readdirSync(out).find((f) => f.startsWith('task-09-teasers-'));
+    const body = readFileSync(join(out, t), 'utf8');
+    assert.match(body, /DRAFTS ONLY/);
+    assert.equal((body.match(/^1\. /gm) ?? []).length, 2, 'one teaser per audited site');
+  } finally { srv.close(); }
+});

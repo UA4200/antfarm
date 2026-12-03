@@ -22,13 +22,21 @@ Each check scores pass 1, warn 0.5, fail 0, or N/A (excluded), weighted by impor
 
 ```bash
 cd money-plays/task-09-seo-geo-audit
-npm test                 # 3 tests (robots parser, extraction, end-to-end on local fixtures + PDF validity)
+npm test                 # 4 tests (robots parser, extraction, end-to-end fixtures + PDF validity, markdown queue + cursor + teasers)
 npm run demo             # offline: audits fixtures/good and fixtures/poor -> ./logs/task-09-build/demo-*/report.pdf
 # On the mini, into the agreed logs folder:
 node audit.mjs --url https://prospect-site.com --business "Prospect Name" \
   --out ~/.openclaw/workspace/money-plays/logs/task-09-build --psi
 node audit.mjs --urls prospects.txt --out ~/.openclaw/workspace/money-plays/logs/task-09-build   # batch
+
+# Nightly queue (OpenClaw, 00:00 CT): next 5 unaudited sites from the queue file (plain list or markdown),
+# full reports to task-09-reports/, and a 3-issue teaser per site in task-09-teasers-<date>.md. Drafts only: nothing is sent.
+node audit.mjs --urls ~/.openclaw/workspace/money-plays/task-09-queue.md --limit 5 \
+  --cursor ~/.openclaw/workspace/money-plays/logs/task-09-reports/.cursor --teasers \
+  --out ~/.openclaw/workspace/money-plays/logs/task-09-reports
 ```
+
+If Node's `fetch` fails with `ENOTFOUND` behind a proxy or sandbox, set `NODE_USE_ENV_PROXY=1` (Node 24+) so it honours `HTTPS_PROXY`. No code change needed.
 
 Output per site: `<out>/<host>-<date>/report.pdf` and `report.json`. Each run appends one line to `<out>/run.log`.
 
