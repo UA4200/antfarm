@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { timingSafeEqual } from "node:crypto";
 import { priceOrder, validateCustomer, normPhone, pointsEarned, availability, checkBooking, localNow, UserError, fmt } from "./domain.mjs";
 import { mutex } from "./store.mjs";
+import { verifyStripeSignature } from "./payments.mjs";
 
 const pub = join(dirname(fileURLToPath(import.meta.url)), "..", "public");
 const TYPES = { ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon" };
@@ -39,7 +40,7 @@ function renderIndex(cfg) {
     .replace("{{DEMO}}", demo ? `<div class="demo-banner" role="note">Demo preview prepared for ${esc(cfg.demo.preparedFor)}. This is not ${esc(cfg.name)}'s official ordering site. No real orders, bookings, or payments are taken.</div>` : "");
 }
 
-export function createApp(cfg, { store, payments, baseUrl, adminPassword = process.env.ADMIN_PASSWORD, now = () => new Date(), postsPerMinute = 30 }) {
+export function createApp(cfg, { store, payments, baseUrl, adminPassword = process.env.ADMIN_PASSWORD, webhookSecret = process.env.STRIPE_WEBHOOK_SECRET, now = () => new Date(), postsPerMinute = 30 }) {
   const lock = mutex();
   const indexHtml = renderIndex(cfg);
   const hits = new Map(); // simple per-IP limiter for POSTs
@@ -55,16 +56,17 @@ export function createApp(cfg, { store, payments, baseUrl, adminPassword = proce
     });
     res.end(isJson ? JSON.stringify(body) : body);
   };
-  const readBody = req => new Promise((resolve, reject) => {
+  const readRaw = req => new Promise((resolve, reject) => {
     let size = 0; const chunks = [];
     req.on("data", c => { size += c.length; if (size > 32 * 1024) { reject(new UserError("Request too large.", 413)); req.destroy(); } else chunks.push(c); });
-    req.on("end", () => {
-      const raw = Buffer.concat(chunks).toString("utf8");
-      if ((req.headers["content-type"] || "").includes("application/x-www-form-urlencoded")) return resolve(Object.fromEntries(new URLSearchParams(raw)));
-      try { resolve(raw ? JSON.parse(raw) : {}); } catch { reject(new UserError("Body must be JSON.")); }
-    });
+    req.on("end", () => resolve(Buffer.concat(chunks).toString("utf8")));
     req.on("error", reject);
   });
+  const readBody = async req => {
+    const raw = await readRaw(req);
+    if ((req.headers["content-type"] || "").includes("application/x-www-form-urlencoded")) return Object.fromEntries(new URLSearchParams(raw));
+    try { return raw ? JSON.parse(raw) : {}; } catch { throw new UserError("Body must be JSON."); }
+  };
   const limited = req => {
     const ip = req.socket.remoteAddress || "?"; const t = Date.now();
     const arr = (hits.get(ip) || []).filter(x => t - x < 60_000); arr.push(t); hits.set(ip, arr);
@@ -80,17 +82,19 @@ export function createApp(cfg, { store, payments, baseUrl, adminPassword = proce
   };
 
   // Settle a paid order exactly once: mark paid, spend reward points, award earned points.
-  const settle = (orderId, sessionId) => lock(async () => {
+  // `proof` is how we know it's paid: "checkout" (ask the payment provider), or "webhook"/"staff" (already verified).
+  const settle = (orderId, sessionId, proof = "checkout") => lock(async () => {
     const o = await store.getOrder(orderId);
     if (!o) throw new UserError("Order not found.", 404);
     if (o.status !== "pending_payment") return o;
-    if (o.sessionId !== sessionId || !(await payments.isPaid(sessionId, o))) return o;
+    if (proof === "checkout" && (!sessionId || o.sessionId !== sessionId || !(await payments.isPaid(sessionId, o)))) return o;
+    if (proof === "webhook" && o.sessionId !== sessionId) return o;
     const phone = o.customer.phone;
     if (o.reward) await store.addPoints(phone, o.customer.name, -o.reward.points, `redeem ${o.reward.id}`, o.id);
     const earned = pointsEarned(cfg, o);
     if (earned > 0) await store.addPoints(phone, o.customer.name, earned, "order", o.id);
-    const ready = new Date(now().getTime() + (cfg.ordering.prepMinutes || 20) * 60_000).toISOString();
-    return store.updateOrder(o.id, { status: "paid", pointsEarned: earned, readyAt: ready });
+    const ready = o.readyAt || new Date(now().getTime() + (cfg.ordering.prepMinutes || 20) * 60_000).toISOString();
+    return store.updateOrder(o.id, { status: "paid", paidVia: proof, pointsEarned: earned, readyAt: ready });
   });
 
   const routes = {
@@ -123,16 +127,18 @@ export function createApp(cfg, { store, payments, baseUrl, adminPassword = proce
       const customer = validateCustomer(body.customer);
       const member = body.rewardId ? await store.getMember(customer.phone) : null;
       const priced = priceOrder(cfg, body.lines, { rewardId: body.rewardId, points: member?.points || 0 });
-      const o = await store.createOrder({ status: "pending_payment", mode: "pickup", customer, ...priced });
+      // Pay-at-pickup orders go to the kitchen now; card orders once paid.
+      const readyAt = payments.kind === "pickup" ? new Date(now().getTime() + (cfg.ordering.prepMinutes || 20) * 60_000).toISOString() : undefined;
+      const o = await store.createOrder({ status: "pending_payment", mode: "pickup", payment: payments.kind, customer, ...priced, ...(readyAt ? { readyAt } : {}) });
       const { sessionId, url } = await payments.createCheckout(o, baseUrl);
-      await store.updateOrder(o.id, { sessionId });
+      if (sessionId) await store.updateOrder(o.id, { sessionId });
       return [201, { orderId: o.id, totalCents: o.totalCents, checkoutUrl: url, paymentsMode: payments.kind }];
     },
 
     "GET /api/orders/status": async (req, url) => {
       const o = await store.getOrder(url.searchParams.get("id") || "");
       if (!o) throw new UserError("Order not found.", 404);
-      return { id: o.id, status: o.status, totalCents: o.totalCents, items: o.items, readyAt: o.readyAt || null, pointsEarned: o.pointsEarned || 0, firstName: o.customer.name.split(" ")[0] };
+      return { id: o.id, status: o.status, payment: o.payment || "mock", totalCents: o.totalCents, items: o.items, readyAt: o.readyAt || null, pointsEarned: o.pointsEarned || 0, firstName: o.customer.name.split(" ")[0] };
     },
 
     "GET /order/return": async (req, url, res) => {
@@ -174,6 +180,26 @@ export function createApp(cfg, { store, payments, baseUrl, adminPassword = proce
         const m = await store.addPoints(c.phone, c.name, cfg.loyalty.signupBonus || 0, "signup bonus", null);
         return [201, { joined: true, points: m.points }];
       });
+    },
+
+    // Stripe webhook (optional). Needs STRIPE_WEBHOOK_SECRET; verifies the signature on the raw body, 5-minute window.
+    "POST /api/stripe/webhook": async req => {
+      const raw = await readRaw(req);
+      if (payments.kind !== "stripe" || !verifyStripeSignature(raw, req.headers["stripe-signature"], webhookSecret)) throw new UserError("Bad signature.", 400);
+      const ev = JSON.parse(raw);
+      const s = ev?.data?.object;
+      if (ev.type === "checkout.session.completed" && s?.payment_status === "paid" && s.livemode === false) {
+        const o = await store.getOrder(s.client_reference_id || s.metadata?.order_id || "");
+        if (o && s.amount_total === o.totalCents) await settle(o.id, s.id, "webhook");
+      }
+      return { received: true };
+    },
+
+    // Staff mark a pay-at-pickup order paid at the counter (Basic auth, ADMIN_PASSWORD). Awards points once.
+    "POST /api/admin/orders/paid": async (req, url, res) => {
+      if (!adminOk(req)) { res.writeHead(adminPassword ? 401 : 404, adminPassword ? { "WWW-Authenticate": 'Basic realm="staff"' } : {}); return res.end(); }
+      const o = await settle(url.searchParams.get("id") || "", null, "staff");
+      return { id: o.id, status: o.status, pointsEarned: o.pointsEarned || 0 };
     },
 
     "GET /api/admin/day": async (req, url, res) => {

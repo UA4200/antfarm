@@ -1,7 +1,7 @@
 # TASK-04 restaurant app. Zero npm dependencies, so no install step.
 FROM node:22-alpine
 WORKDIR /app
-COPY package.json server.mjs restaurant.example.json ./
+COPY package.json server.mjs restaurant.example.json stripe-test-run.sh ./
 COPY src ./src
 COPY public ./public
 RUN mkdir -p /data && chown node:node /data

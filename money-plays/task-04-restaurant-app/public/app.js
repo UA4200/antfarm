@@ -93,7 +93,7 @@
     try {
       const r = await api("/api/orders", { lines: Object.keys(cart).map(id => ({ id, qty: cart[id] })), rewardId: rewardId || undefined, customer: { name: f.get("name"), phone: f.get("phone"), email: f.get("email") } });
       cart = {}; store.set("t04-cart", cart);
-      location.href = r.checkoutUrl;
+      location.href = r.checkoutUrl || `/?order=${encodeURIComponent(r.orderId)}#status`;
     } catch (x) { err.textContent = x.message; btn.disabled = false; }
   }
 
@@ -102,9 +102,12 @@
     try {
       const o = await api(`/api/orders/status?id=${encodeURIComponent(id)}`);
       box.hidden = false; box.textContent = "";
-      const paid = o.status === "paid";
-      box.append(el("h2", {}, paid ? `Thanks, ${o.firstName}. Your order is in.` : "Payment not completed"),
-        el("p", {}, paid ? `Ready for pickup around ${new Date(o.readyAt).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: cfg.timezone })}. Total ${money(o.totalCents)}.` : "Your card was not charged. Your order is saved if you want to try again."),
+      const paid = o.status === "paid", atCounter = o.payment === "pickup" && !paid;
+      const when = o.readyAt ? new Date(o.readyAt).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: cfg.timezone }) : "";
+      box.append(el("h2", {}, paid || atCounter ? `Thanks, ${o.firstName}. Your order is in.` : "Payment not completed"),
+        el("p", {}, paid ? `Ready for pickup around ${when}. Total ${money(o.totalCents)}.`
+          : atCounter ? `Ready for pickup around ${when}. Pay ${money(o.totalCents)} at the counter. Reward points are added when you pay.`
+          : "Your card was not charged. Your order is saved if you want to try again."),
         paid && o.pointsEarned ? el("p", { class: "ok" }, `You earned ${o.pointsEarned} reward points.`) : "",
         el("p", { class: "muted small" }, `Order ${o.id}`));
       box.scrollIntoView();
@@ -161,7 +164,8 @@
     $("#call-foot").textContent = cfg.phoneE164.replace(/^\+1(\d{3})(\d{3})(\d{4})$/, "($1) $2-$3");
     const a = cfg.address; $("#addr").textContent = `${a.street}, ${a.city}, ${a.region} ${a.postal}`;
     const be = cfg.backends;
-    $("#backend-note").textContent = be.payments === "mock" ? "Template mode: payments are simulated and nothing is charged." : be.paymentsTestMode ? "Stripe test mode: use card 4242 4242 4242 4242. Nothing is charged." : "";
+    $("#backend-note").textContent = be.payments === "mock" ? "Template mode: payments are simulated and nothing is charged." : be.payments === "stripe" ? "Stripe test mode: use card 4242 4242 4242 4242. Nothing is charged." : "Order ahead, pay at the counter.";
+    if (be.payments === "pickup") $("#checkout button[type=submit]").textContent = "Place order (pay at pickup)";
 
     if (cfg.ordering) { $("#prep").textContent = cfg.ordering.prepMinutes; $("#checkout").addEventListener("submit", checkout); $("#checkout [name=phone]").addEventListener("change", e => lookupPoints(e.target.value)); }
     else $("#cart").hidden = true;

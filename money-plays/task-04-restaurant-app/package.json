@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Restaurant ordering, booking and loyalty template. Zero dependencies, $0 by default (mock store + mock payments).",
+  "description": "Restaurant ordering, booking and loyalty template. Zero dependencies, $0 by default (local store, pay at pickup).",
   "engines": { "node": ">=22" },
   "scripts": {
     "start": "node server.mjs",
