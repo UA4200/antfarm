@@ -1,5 +1,6 @@
 // Builds every prospects/<slug>.json into sites/<slug>/ for the multi-site server.
 // Usage: node build-all.mjs [prospectsDir] [sitesDir]
+// Nightly pipeline: node map-prospects.mjs <task02-output.csv|json> && node build-all.mjs && node gate.mjs
 // Fails the whole run if any site fails to build or its self-check fails.
 import { readdirSync, existsSync, readFileSync, rmSync, mkdirSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
