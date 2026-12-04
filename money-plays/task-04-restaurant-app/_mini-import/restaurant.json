@@ -1,0 +1,37 @@
+{
+  "_note": "Sample data only: a fictional restaurant. Replace per client. Prices are in cents.",
+  "name": "Lakeshore Kitchen",
+  "tagline": "Order ahead, book a table, earn rewards",
+  "phoneDisplay": "(555) 010-0242",
+  "phoneE164": "+15550100242",
+  "address": "200 Example St, Chicago, IL 60601",
+  "currency": "usd",
+  "brand": { "primary": "#9c2f1f", "accent": "#f2b134", "ink": "#1d1a17" },
+  "hours": [
+    { "days": "Tue–Thu", "open": "11:00", "close": "21:00" },
+    { "days": "Fri–Sat", "open": "11:00", "close": "22:00" },
+    { "days": "Sun", "open": "11:00", "close": "20:00" }
+  ],
+  "ordering": { "pickupOnly": true, "taxRate": 0.1025, "minOrderCents": 1000 },
+  "booking": {
+    "slotMinutes": 30,
+    "openTime": "17:00",
+    "closeTime": "21:00",
+    "maxPartySize": 8,
+    "seatsPerSlot": 24
+  },
+  "loyalty": {
+    "pointsPerDollar": 1,
+    "rewardAtPoints": 100,
+    "rewardValueCents": 1000
+  },
+  "menu": [
+    { "id": "app-1", "category": "Starters", "name": "Garlic knots", "desc": "Six knots, parmesan, marinara.", "priceCents": 795 },
+    { "id": "app-2", "category": "Starters", "name": "Seasonal salad", "desc": "Greens, citrus, toasted seeds.", "priceCents": 995 },
+    { "id": "main-1", "category": "Mains", "name": "Lake perch sandwich", "desc": "Crisp perch, slaw, brioche.", "priceCents": 1695 },
+    { "id": "main-2", "category": "Mains", "name": "Roast chicken plate", "desc": "Half chicken, potatoes, jus.", "priceCents": 2195 },
+    { "id": "main-3", "category": "Mains", "name": "Mushroom risotto", "desc": "Arborio, wild mushrooms, herbs.", "priceCents": 1895 },
+    { "id": "des-1", "category": "Desserts", "name": "Lemon tart", "desc": "Shortbread crust, torched meringue.", "priceCents": 895 },
+    { "id": "drk-1", "category": "Drinks", "name": "House lemonade", "desc": "Fresh-squeezed.", "priceCents": 450 }
+  ]
+}
