@@ -1,0 +1,16 @@
+# One nginx container serves every prospect site from ../sites/<slug>/.
+# Bound to 127.0.0.1 only. Tailscale Serve/Funnel (if approved) proxies to this port.
+# New sites appear on the next `node build-all.mjs` with no restart.
+services:
+  prospect-sites:
+    image: nginx:1.27-alpine
+    ports:
+      - "127.0.0.1:8093:80"
+    volumes:
+      - ../sites:/usr/share/nginx/html:ro
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/health"]
+      interval: 30s
+      timeout: 3s
