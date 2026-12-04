@@ -1,0 +1,59 @@
+{
+  "slug": "harbor-street-kitchen",
+  "name": "Harbor Street Kitchen",
+  "tagline": "Wood-fired plates, local produce, open late.",
+  "phoneE164": "+15550100142",
+  "email": "hello@example.com",
+  "address": { "street": "142 Harbor St", "city": "Springfield", "region": "IL", "postal": "62701", "country": "US" },
+  "currency": "usd",
+  "taxRate": 0.0875,
+  "timezone": "America/Chicago",
+  "brand": { "primary": "#9b2c1f", "accent": "#f2b544", "ink": "#1d1a17", "paper": "#fbf7f1" },
+  "demo": { "enabled": true, "preparedFor": "Harbor Street Kitchen" },
+  "ordering": {
+    "enabled": true,
+    "modes": ["pickup"],
+    "minOrderCents": 1000,
+    "maxItemsPerLine": 20,
+    "prepMinutes": 25
+  },
+  "booking": {
+    "enabled": true,
+    "slotMinutes": 30,
+    "coversPerSlot": 24,
+    "maxPartySize": 8,
+    "daysAhead": 30,
+    "hours": [
+      { "dow": [2, 3, 4], "open": "17:00", "close": "21:30" },
+      { "dow": [5, 6], "open": "17:00", "close": "22:30" },
+      { "dow": [0], "open": "11:00", "close": "15:00" }
+    ]
+  },
+  "loyalty": {
+    "enabled": true,
+    "pointsPerDollar": 1,
+    "signupBonus": 25,
+    "rewards": [
+      { "id": "r-dessert", "name": "Free dessert", "points": 75 },
+      { "id": "r-5off", "name": "$5 off your order", "points": 100, "discountCents": 500 },
+      { "id": "r-15off", "name": "$15 off your order", "points": 250, "discountCents": 1500 }
+    ]
+  },
+  "menu": [
+    { "category": "Starters", "items": [
+      { "id": "s-burrata", "name": "Burrata & charred peaches", "desc": "Basil oil, sea salt, grilled sourdough.", "priceCents": 1400, "tags": ["vegetarian"] },
+      { "id": "s-wings", "name": "Smoked wings", "desc": "Six wings, honey-chili glaze.", "priceCents": 1300 },
+      { "id": "s-soup", "name": "Soup of the day", "desc": "Ask your server, or check the board.", "priceCents": 800, "tags": ["vegetarian"] }
+    ]},
+    { "category": "Mains", "items": [
+      { "id": "m-margherita", "name": "Margherita pizza", "desc": "San Marzano, fior di latte, basil.", "priceCents": 1700, "tags": ["vegetarian"] },
+      { "id": "m-short-rib", "name": "Braised short rib", "desc": "Polenta, gremolata, red wine jus.", "priceCents": 2900 },
+      { "id": "m-salmon", "name": "Cedar-plank salmon", "desc": "Herb rice, lemon butter.", "priceCents": 2600, "tags": ["gluten-free"] },
+      { "id": "m-burger", "name": "Harbor burger", "desc": "Aged cheddar, onion jam, fries.", "priceCents": 1900 }
+    ]},
+    { "category": "Desserts", "items": [
+      { "id": "d-tiramisu", "name": "Tiramisu", "desc": "Espresso, mascarpone, cocoa.", "priceCents": 1000, "tags": ["vegetarian"] },
+      { "id": "d-sorbet", "name": "Seasonal sorbet", "desc": "Two scoops.", "priceCents": 700, "tags": ["vegan", "gluten-free"], "soldOut": true }
+    ]}
+  ]
+}

@@ -1,0 +1,18 @@
+# One restaurant per service. Bound to 127.0.0.1 only; Tailscale Serve/Funnel (if approved) proxies to it.
+# Port 8083 is the Free-Way Console and 8093 is TASK-03, so TASK-04 uses 8094.
+# Secrets come from ../.env on the host (never committed). With no .env, it runs mock + mock at $0.
+services:
+  restaurant-demo:
+    build: ..
+    ports:
+      - "127.0.0.1:8094:8094"
+    env_file:
+      - path: ../.env
+        required: false
+    environment:
+      RESTAURANT_CONFIG: /app/restaurant.example.json
+    volumes:
+      - restaurant-data:/data
+    restart: unless-stopped
+volumes:
+  restaurant-data:
