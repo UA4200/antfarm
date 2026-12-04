@@ -1,0 +1,7 @@
+# Local-only run without Coolify: binds to 127.0.0.1 so nothing is exposed to the LAN or internet.
+services:
+  prospect-site:
+    build: .
+    ports:
+      - "127.0.0.1:8093:80"
+    restart: unless-stopped
