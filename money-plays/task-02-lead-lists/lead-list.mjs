@@ -1,0 +1,230 @@
+// TASK-02 lead list builder. One city + one business type per run -> ranked "struggling business" CSV.
+// Zero dependencies, $0: OpenStreetMap Nominatim (city lookup) + Overpass (businesses), optional homepage check for
+// online booking. No LLM, no paid API, nothing sent anywhere. Data (c) OpenStreetMap contributors, ODbL.
+//
+// Usage: node lead-list.mjs --city "Chicago" --region IL --type dentist [--out DIR] [--no-site-check] [--limit N]
+//   --type          dentist | med-spa | hvac | plumber | salon | restaurant  (or --osm-tag key=value for anything else)
+//   --out           output folder (default ~/workspace/money-plays/logs/task-02-lists)
+//   --no-site-check skip the one-GET homepage check (online booking then stays "unknown" for businesses with a site)
+//   --limit N       keep the top N rows (default 0 = all)
+// Output: <out>/<city>-<type>-<YYYY-MM-DD>.csv and a matching .receipt.json.
+// Columns are what TASK-03's map-prospects.mjs reads (name, street, city, region, postal, phone, website, lat, lng,
+// rating, review_count, last_review_date, distress_score). rating / review_count / last_review_date stay BLANK: OSM has
+// no review data and no review source is approved yet. Those score signals are therefore not counted.
+import { writeFileSync, mkdirSync } from "node:fs";
+import { join, resolve, dirname } from "node:path";
+import { homedir } from "node:os";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { parseArgs } from "node:util";
+
+export const UA = "open-empire-lead-lister/1.0";   // generic, no personal details (Nominatim/Overpass usage policy)
+export const OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter"];
+
+export const TYPES = {
+  dentist:    { label: "Dentist",    selectors: ['["amenity"="dentist"]', '["healthcare"="dentist"]'] },
+  "med-spa":  { label: "Med spa",    selectors: ['["shop"="beauty"]["beauty"~"spa|medical|aesthetic",i]', '["healthcare"="cosmetic_surgery"]'] },
+  hvac:       { label: "HVAC",       selectors: ['["craft"="hvac"]', '["shop"="hvac"]'] },
+  plumber:    { label: "Plumber",    selectors: ['["craft"="plumber"]'] },
+  salon:      { label: "Hair salon", selectors: ['["shop"="hairdresser"]'] },
+  restaurant: { label: "Restaurant", selectors: ['["amenity"="restaurant"]'] },
+};
+
+// Score weights. Max 100 once all signals exist; today only the website + booking signals are counted.
+export const WEIGHTS = { noWebsite: 40, brokenWebsite: 30, noOnlineBooking: 25, lowRating: 20, noRecentReviews: 15 };
+export const LOW_RATING = 4.0, STALE_REVIEW_DAYS = 180;
+
+// Online booking fingerprints seen on small-business homepages (widgets + common CTA wording).
+export const BOOKING_PATTERNS = [
+  /zocdoc\.com/i, /localmed\.com/i, /nexhealth\.com/i, /lighthouse360|lh360/i, /flexbook|flex\.dental/i, /dentrix/i,
+  /opendental.*web\s*sched|webschedvia/i, /yapi\.?me/i, /weave\.?com/i, /solutionreach/i, /modento/i, /carestack/i,
+  /calendly\.com/i, /acuityscheduling\.com/i, /squareup\.com\/appointments|square\.site\/book/i, /vagaro\.com/i,
+  /booksy\.com/i, /fresha\.com/i, /mindbodyonline/i, /setmore\.com/i, /schedulicity/i, /housecallpro\.com/i,
+  /servicetitan/i, /opentable\.com/i, /resy\.com/i, /tock(hq)?\.com/i,
+  /book\s+(an?\s+)?(appointment|online|now|a\s+visit)/i, /schedule\s+(an?\s+)?(appointment|online|now|a\s+visit)/i,
+  /request\s+(an?\s+)?appointment/i, /online\s+(booking|scheduling)/i,
+];
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const clean = v => (v == null ? "" : String(v).replace(/\s+/g, " ").trim());
+
+// ---------- OSM lookups ----------
+export async function findCityArea(city, region, { fetchImpl = fetch } = {}) {
+  const q = [city, region].filter(Boolean).join(", ");
+  const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&addressdetails=0&q=${encodeURIComponent(q)}`;
+  const res = await fetchImpl(url, { headers: { "user-agent": UA, accept: "application/json" }, signal: AbortSignal.timeout(20000) });
+  if (!res.ok) throw new Error(`Nominatim HTTP ${res.status}`);
+  const hits = (await res.json()).filter(h => h.osm_type === "relation");
+  const hit = hits.find(h => /city|town|village|administrative/.test(`${h.type} ${h.addresstype}`)) || hits[0];
+  if (!hit) throw new Error(`No OSM boundary found for "${q}"`);
+  return { areaId: 3600000000 + Number(hit.osm_id), displayName: hit.display_name, osmId: Number(hit.osm_id) };
+}
+
+export function overpassQuery(areaId, selectors) {
+  return `[out:json][timeout:90];area(id:${areaId})->.a;(${selectors.map(s => `nwr${s}(area.a);`).join("")});out center tags;`;
+}
+
+export async function overpass(query, { fetchImpl = fetch, endpoints = OVERPASS, log = () => {} } = {}) {
+  let lastErr;
+  for (const ep of endpoints) {
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      try {
+        const res = await fetchImpl(ep, { method: "POST", headers: { "user-agent": UA, "content-type": "application/x-www-form-urlencoded" },
+          body: "data=" + encodeURIComponent(query), signal: AbortSignal.timeout(120000) });
+        if (res.status === 429 || res.status >= 500) throw new Error(`HTTP ${res.status}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return { json: await res.json(), endpoint: ep };
+      } catch (e) { lastErr = e; log(`overpass ${ep} attempt ${attempt} failed: ${e.cause?.code || e.message}`); await sleep(5000 * attempt); }
+    }
+  }
+  throw new Error(`All Overpass endpoints failed: ${lastErr?.cause?.code || lastErr?.message}`);
+}
+
+// ---------- normalise ----------
+export function normaliseUrl(u) {
+  u = clean(u).split(/[;\s]/)[0];
+  if (!u) return "";
+  if (!/^https?:\/\//i.test(u)) u = "https://" + u.replace(/^\/+/, "");
+  try { return new URL(u).href; } catch { return ""; }
+}
+
+export function toBusiness(el, label, cityFallback = "", regionFallback = "") {
+  const t = el.tags || {};
+  const name = clean(t.name || t["name:en"] || t.brand);
+  const street = clean([t["addr:housenumber"], t["addr:street"]].filter(Boolean).join(" "));
+  const city = clean(t["addr:city"]) || cityFallback;
+  const region = clean(t["addr:state"]) || regionFallback;
+  const postal = clean(t["addr:postcode"]);
+  const country = clean(t["addr:country"]) || "US";
+  const phone = clean((t.phone || t["contact:phone"] || "").split(";")[0]);
+  const website = normaliseUrl(t.website || t["contact:website"] || t.url);
+  const lat = el.lat ?? el.center?.lat ?? "", lng = el.lon ?? el.center?.lon ?? "";
+  return {
+    name, street, city, region, postal, country,
+    address: [street, city, [region, postal].filter(Boolean).join(" ")].filter(Boolean).join(", "),
+    phone, website, category: label, lat, lng,
+    osm_url: `https://www.openstreetmap.org/${el.type}/${el.id}`,
+    _osmBooking: clean(t["booking"] || t["reservation"] || t["contact:booking"] || ""),
+  };
+}
+
+const dkey = b => `${b.name.toLowerCase().replace(/[^a-z0-9]/g, "")}|${(b.phone.replace(/\D/g, "").slice(-10)) || b.street.toLowerCase()}`;
+export function dedupe(list) {
+  const seen = new Map();
+  for (const b of list) {
+    if (!b.name) continue;
+    const k = dkey(b), prev = seen.get(k);
+    // keep the richer record (more filled fields)
+    const filled = x => Object.values(x).filter(v => v !== "" && v != null).length;
+    if (!prev || filled(b) > filled(prev)) seen.set(k, b);
+  }
+  return [...seen.values()];
+}
+
+// ---------- website + booking check (one GET of the homepage) ----------
+export async function checkSite(url, { fetchImpl = fetch, timeoutMs = 12000 } = {}) {
+  if (!url) return { website_status: "none", online_booking: "no", booking_evidence: "" };
+  try {
+    const res = await fetchImpl(url, { redirect: "follow", headers: { "user-agent": UA, accept: "text/html" }, signal: AbortSignal.timeout(timeoutMs) });
+    if (!res.ok) return { website_status: `broken (HTTP ${res.status})`, online_booking: "unknown", booking_evidence: "" };
+    const html = (await res.text()).slice(0, 600000);
+    const hit = BOOKING_PATTERNS.find(re => re.test(html));
+    return { website_status: "ok", online_booking: hit ? "yes" : "no", booking_evidence: hit ? (html.match(hit)?.[0] || "").slice(0, 60) : "" };
+  } catch (e) {
+    return { website_status: `broken (${e.cause?.code || e.name || "error"})`, online_booking: "unknown", booking_evidence: "" };
+  }
+}
+
+async function pool(items, n, fn) {
+  const out = new Array(items.length); let i = 0;
+  await Promise.all(Array.from({ length: Math.min(n, items.length) }, async () => { while (i < items.length) { const k = i++; out[k] = await fn(items[k], k); } }));
+  return out;
+}
+
+// ---------- scoring ----------
+export function score(b, now = new Date()) {
+  const reasons = []; let s = 0;
+  if (b.website_status === "none") { s += WEIGHTS.noWebsite; reasons.push(`no website +${WEIGHTS.noWebsite}`); }
+  else if (/^broken/.test(b.website_status)) { s += WEIGHTS.brokenWebsite; reasons.push(`website ${b.website_status} +${WEIGHTS.brokenWebsite}`); }
+  if (b.online_booking === "no") { s += WEIGHTS.noOnlineBooking; reasons.push(`no online booking +${WEIGHTS.noOnlineBooking}`); }
+  // Review signals: counted only when a source fills them (blank today, pending Nathan's data-source decision).
+  if (b.rating !== "" && b.rating != null && Number(b.rating) < LOW_RATING) { s += WEIGHTS.lowRating; reasons.push(`rating ${b.rating} < ${LOW_RATING} +${WEIGHTS.lowRating}`); }
+  if (b.last_review_date) {
+    const days = (now - new Date(b.last_review_date)) / 864e5;
+    if (days > STALE_REVIEW_DAYS) { s += WEIGHTS.noRecentReviews; reasons.push(`no review in ${Math.round(days)}d +${WEIGHTS.noRecentReviews}`); }
+  }
+  return { distress_score: s, score_reasons: reasons.join("; ") };
+}
+
+export function rank(list) {
+  return [...list].sort((a, b) => b.distress_score - a.distress_score || (a.phone ? 0 : 1) - (b.phone ? 0 : 1) || a.name.localeCompare(b.name))
+    .map((b, i) => ({ rank: i + 1, ...b }));
+}
+
+// ---------- CSV ----------
+export const COLUMNS = ["rank", "distress_score", "name", "category", "address", "street", "city", "region", "postal", "country",
+  "phone", "website", "website_status", "online_booking", "booking_evidence", "rating", "review_count", "last_review_date",
+  "score_reasons", "lat", "lng", "osm_url"];
+const cell = v => { const s = v == null ? "" : String(v); return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+export const toCsv = rows => [COLUMNS.join(","), ...rows.map(r => COLUMNS.map(c => cell(r[c])).join(","))].join("\n") + "\n";
+export const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+// ---------- run ----------
+export async function run({ city, region = "", type = "dentist", osmTag = "", out, siteCheck = true, limit = 0,
+  fetchImpl = fetch, log = console.log, now = new Date() } = {}) {
+  if (!city) throw new Error("--city is required");
+  const t0 = Date.now();
+  const def = osmTag ? { label: osmTag, selectors: [`["${osmTag.split("=")[0]}"="${osmTag.split("=")[1]}"]`] } : TYPES[type];
+  if (!def) throw new Error(`Unknown --type ${type}. Known: ${Object.keys(TYPES).join(", ")} (or use --osm-tag key=value)`);
+  const area = await findCityArea(city, region, { fetchImpl });
+  log(`area: ${area.displayName} (relation ${area.osmId})`);
+  const q = overpassQuery(area.areaId, def.selectors);
+  const { json, endpoint } = await overpass(q, { fetchImpl, log });
+  const raw = (json.elements || []).map(el => toBusiness(el, def.label, city, region));
+  const unnamed = raw.filter(b => !b.name).length;
+  let list = dedupe(raw);
+  log(`overpass: ${json.elements?.length || 0} elements, ${unnamed} unnamed dropped, ${list.length} unique businesses`);
+  const checks = await pool(list, siteCheck ? 4 : 1, b => siteCheck || !b.website ? checkSite(b.website, { fetchImpl })
+    : Promise.resolve({ website_status: "not checked", online_booking: "unknown", booking_evidence: "" }));
+  list = list.map((b, i) => {
+    const c = checks[i];
+    if (c.online_booking !== "yes" && b._osmBooking) Object.assign(c, { online_booking: "yes", booking_evidence: `OSM tag: ${b._osmBooking}`.slice(0, 60) });
+    const row = { ...b, ...c, rating: "", review_count: "", last_review_date: "" };
+    delete row._osmBooking;
+    return { ...row, ...score(row, now) };
+  });
+  let rows = rank(list);
+  if (limit > 0) rows = rows.slice(0, limit);
+  const outDir = out || join(homedir(), "workspace/money-plays/logs/task-02-lists");
+  mkdirSync(outDir, { recursive: true });
+  const base = `${slug(city)}-${slug(osmTag || type)}-${now.toISOString().slice(0, 10)}`;
+  const csvPath = join(outDir, `${base}.csv`), receiptPath = join(outDir, `${base}.receipt.json`);
+  writeFileSync(csvPath, toCsv(rows));
+  const count = f => rows.filter(f).length;
+  const receipt = {
+    task: "TASK-02", city, region, type: osmTag || type, generatedAt: now.toISOString(), durationSec: Math.round((Date.now() - t0) / 1000),
+    costUsd: 0, llmCalls: 0, sources: { area: "nominatim.openstreetmap.org", businesses: endpoint, siteCheck: siteCheck ? "one GET per homepage" : "off" },
+    attribution: "Business data (c) OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright)",
+    overpassQuery: q, rows: rows.length,
+    counts: { noWebsite: count(r => r.website_status === "none"), brokenWebsite: count(r => /^broken/.test(r.website_status)),
+      noOnlineBooking: count(r => r.online_booking === "no"), bookingUnknown: count(r => r.online_booking === "unknown"),
+      withPhone: count(r => r.phone), withStreetAddress: count(r => r.street), score65plus: count(r => r.distress_score >= 65) },
+    pending: "rating, review_count, last_review_date are blank: OSM has no review data and no review source is approved. Scores count website + booking only (max 65 today, 100 once reviews exist).",
+    csv: csvPath,
+  };
+  writeFileSync(receiptPath, JSON.stringify(receipt, null, 2) + "\n");
+  log(`wrote ${rows.length} rows -> ${csvPath}`);
+  log(`receipt -> ${receiptPath}`);
+  return { rows, receipt, csvPath, receiptPath };
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  const { values: a } = parseArgs({ options: {
+    city: { type: "string" }, region: { type: "string", default: "" }, type: { type: "string", default: "dentist" },
+    "osm-tag": { type: "string", default: "" }, out: { type: "string" }, "no-site-check": { type: "boolean", default: false },
+    limit: { type: "string", default: "0" }, help: { type: "boolean", short: "h" } } });
+  if (a.help || !a.city) { console.log('Usage: node lead-list.mjs --city "Chicago" --region IL --type dentist [--out DIR] [--no-site-check] [--limit N]'); process.exit(a.help ? 0 : 2); }
+  try {
+    await run({ city: a.city, region: a.region, type: a.type, osmTag: a["osm-tag"], out: a.out ? resolve(a.out) : undefined,
+      siteCheck: !a["no-site-check"], limit: Number(a.limit) });
+  } catch (e) { console.error(`FAILED: ${e.message}`); process.exit(1); }
+}
