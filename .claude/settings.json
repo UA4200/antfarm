@@ -1,0 +1,30 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "command": "/Users/neooc/.claude/hooks/rtk-hook-claude.sh",
+            "type": "command"
+          }
+        ],
+        "matcher": "Bash"
+      }
+    ]
+  },
+  "permissions": {
+    "allow": [
+      "Bash(npm test *)",
+      "Bash(npm run *)",
+      "Bash(git status *)",
+      "Bash(git log *)",
+      "Bash(git diff *)",
+      "Read(./money-plays/**)"
+    ],
+    "deny": [
+      "Bash(git push --force *)",
+      "Bash(gh pr merge *)",
+      "Read(./.env*)"
+    ]
+  }
+}
