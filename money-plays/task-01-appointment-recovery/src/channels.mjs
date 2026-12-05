@@ -33,29 +33,37 @@ export function waLink(action) {
   return `https://wa.me/${action.to.replace(/^\+/, '')}?text=${encodeURIComponent(action.body)}`;
 }
 
-export function deliver(actions, { config, outDir, mode, now }) {
-  const results = [];
-  const emailDir = join(outDir, 'outbox', 'email');
-  mkdirSync(emailDir, { recursive: true });
-  for (const a of actions) {
-    if (a.channel === 'email') {
-      const eml = buildEml(a, config.business, now);
-      const file = join(emailDir, `${safe(a.key)}.eml`);
-      writeFileSync(file, eml);
-      const transport = config.channels?.email?.transport ?? 'outbox';
-      if (mode === 'live' && transport === 'sendmail') {
-        const bin = config.channels.email.sendmail_path ?? '/usr/sbin/sendmail';
-        const r = spawnSync(bin, ['-t', '-i'], { input: eml, timeout: 30e3 });
-        results.push({ key: a.key, channel: 'email', file, status: r.status === 0 ? 'sent' : 'failed',
-          error: r.status === 0 ? undefined : String(r.stderr || r.error || 'sendmail failed').trim() });
-      } else results.push({ key: a.key, channel: 'email', file, status: 'queued' });
-    } else if (a.channel === 'whatsapp') {
-      const transport = config.channels?.whatsapp?.transport ?? 'click_to_chat';
-      if (transport !== 'click_to_chat') throw new Error(`WhatsApp transport "${transport}" is not enabled ($0 policy). Use click_to_chat.`);
-      results.push({ key: a.key, channel: 'whatsapp', link: waLink(a), status: 'queued' });
+/**
+ * Deliver one action. Returns { key, channel, status: 'queued'|'sent'|'failed', ... }.
+ * 'queued' means a human still has to act (review the .eml, tap the WhatsApp link). Only a
+ * transport that accepted the message returns 'sent'.
+ */
+export function deliverOne(a, { config, outDir, mode, now }) {
+  if (a.channel === 'email') {
+    const emailDir = join(outDir, 'outbox', 'email');
+    mkdirSync(emailDir, { recursive: true });
+    const eml = buildEml(a, config.business, now);
+    const file = join(emailDir, `${safe(a.key)}.eml`);
+    writeFileSync(file, eml);
+    const transport = config.channels?.email?.transport ?? 'outbox';
+    if (mode === 'live' && transport === 'sendmail') {
+      const bin = config.channels.email.sendmail_path ?? '/usr/sbin/sendmail';
+      const r = spawnSync(bin, ['-t', '-i'], { input: eml, timeout: 30e3 });
+      return { key: a.key, channel: 'email', file, status: r.status === 0 ? 'sent' : 'failed',
+        error: r.status === 0 ? undefined : String(r.stderr || r.error || 'sendmail failed').trim() };
     }
+    return { key: a.key, channel: 'email', file, status: 'queued' };
   }
-  return results;
+  if (a.channel === 'whatsapp') {
+    const transport = config.channels?.whatsapp?.transport ?? 'click_to_chat';
+    if (transport !== 'click_to_chat') throw new Error(`WhatsApp transport "${transport}" is not enabled ($0 policy). Use click_to_chat.`);
+    return { key: a.key, channel: 'whatsapp', link: waLink(a), status: 'queued' };
+  }
+  throw new Error(`Unknown channel ${a.channel}`);
+}
+
+export function deliver(actions, ctx) {
+  return actions.map((a) => deliverOne(a, ctx));
 }
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

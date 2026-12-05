@@ -14,7 +14,7 @@ Each check scores pass 1, warn 0.5, fail 0, or N/A (excluded), weighted by impor
 
 ## $0
 - Node 22, zero dependencies. The PDF writer is built in (`src/pdf.mjs`).
-- It makes plain HTTP GETs to the audited site only: page, `/robots.txt`, `/llms.txt`, `/sitemap.xml`.
+- It makes plain HTTP GETs to the audited site only: page, `/robots.txt`, `/llms.txt`, `/sitemap.xml`. Redirects are followed by hand and only within the approved host (the host you passed, or its `www.`/apex twin). A redirect anywhere else stops the audit and nothing off-host is requested.
 - `--psi` adds Google PageSpeed Insights, which is keyless at low volume. Any failure is noted in the report and never blocks it.
 - No LLM calls and no paid SEO APIs. The executive summary is rule-based.
 
@@ -22,7 +22,8 @@ Each check scores pass 1, warn 0.5, fail 0, or N/A (excluded), weighted by impor
 
 ```bash
 cd money-plays/task-09-seo-geo-audit
-npm test                 # 4 tests (robots parser, extraction, end-to-end fixtures + PDF validity, markdown queue + cursor + teasers)
+npm test                 # 10 tests: robots parser, extraction, end-to-end fixtures + PDF validity, queue + cursor + teasers,
+                         # approved-host redirects, error pages unscored, distinct evidence folders
 npm run demo             # offline: audits fixtures/good and fixtures/poor -> ./logs/task-09-build/demo-*/report.pdf
 # On the mini, into the agreed logs folder:
 node audit.mjs --url https://prospect-site.com --business "Prospect Name" \
@@ -38,7 +39,11 @@ node audit.mjs --urls ~/.openclaw/workspace/money-plays/task-09-queue.md --limit
 
 If Node's `fetch` fails with `ENOTFOUND` behind a proxy or sandbox, set `NODE_USE_ENV_PROXY=1` (Node 24+) so it honours `HTTPS_PROXY`. No code change needed.
 
-Output per site: `<out>/<host>-<date>/report.pdf` and `report.json`. Each run appends one line to `<out>/run.log`.
+Output per audit: `<out>/<evidence_id>/report.pdf` and `report.json`, where `evidence_id` is `<host>-<UTC timestamp>-<8-char hash>`. A re-audit of the same site never overwrites an earlier one. Each run appends one line to `<out>/run.log`.
+
+## Failures are not scores
+- Any non-2xx final response (404, 500, 503...) is a failed audit: no score, no PDF, no teaser, and the queue cursor does not advance, so the URL is tried again next run. `run.log` records `ERROR ... retriable=true|false` (5xx, 429 and network errors are retriable; other 4xx need a human to check the URL).
+- An off-host redirect or more than 5 redirects is also a failed audit (`retriable=false`).
 
 ## Limits (also printed in every PDF)
 - **Local listings** are judged from on-site signals only. Listing accuracy on Google, Apple, Bing, and Yelp isn't verified.

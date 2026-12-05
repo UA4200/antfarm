@@ -9,6 +9,7 @@ import { writeFileSync, mkdirSync, readFileSync, appendFileSync, existsSync } fr
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { pathToFileURL } from 'node:url';
+import { createHash } from 'node:crypto';
 import { fetchSite } from './src/fetch.mjs';
 import { extract } from './src/html.mjs';
 import { score } from './src/checks.mjs';
@@ -17,14 +18,21 @@ import { buildPdf, summarize } from './src/report.mjs';
 export async function auditUrl(url, { business, psi = false, now = new Date() } = {}) {
   const fetched = await fetchSite(url, { psi });
   const notes = [];
-  if (fetched.status >= 400) notes.push(`Page returned HTTP ${fetched.status}; scores reflect the error page.`);
   if (psi && !fetched.psi) notes.push(`PageSpeed Insights unavailable (${fetched.psiError}); speed uses server timing only.`);
   const x = extract(fetched.body);
   const s = score(x, fetched);
-  const result = { task: 'TASK-09 SEO/GEO audit', url, final_url: fetched.finalUrl, business: business ?? null, audited_at: now.toISOString(),
+  const result = { task: 'TASK-09 SEO/GEO audit', evidence_id: evidenceId(fetched.finalUrl, now), url, final_url: fetched.finalUrl, redirects: fetched.redirects, business: business ?? null, audited_at: now.toISOString(),
     http_status: fetched.status, cost_usd: 0, ...s, notes };
   result.summary = summarize(result);
   return result;
+}
+
+/** Unique per audit: host + UTC timestamp + short hash. Used as the report folder name. */
+export function evidenceId(finalUrl, at) {
+  const host = new URL(finalUrl).hostname.replace(/[^a-z0-9.-]/gi, '_');
+  const stamp = at.toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
+  const hash = createHash('sha256').update(`${finalUrl}|${at.toISOString()}|${process.pid}|${Math.random()}`).digest('hex').slice(0, 8);
+  return `${host}-${stamp}-${hash}`;
 }
 
 // Accepts plain lists and markdown queues: bullets, numbering, checkboxes, links, inline code.
@@ -68,17 +76,16 @@ async function main() {
     const url = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
     try {
       const r = await auditUrl(url, { business: a.business, psi: a.psi });
-      const slug = `${new URL(r.final_url).hostname.replace(/[^a-z0-9.-]/gi, '_')}-${r.audited_at.slice(0, 10)}`;
-      const dir = join(outRoot, slug); mkdirSync(dir, { recursive: true });
+      const dir = join(outRoot, r.evidence_id); mkdirSync(dir); // throws if it exists: never overwrite evidence
       writeFileSync(join(dir, 'report.json'), JSON.stringify(r, null, 2));
       writeFileSync(join(dir, 'report.pdf'), buildPdf(r));
-      appendFileSync(join(outRoot, 'run.log'), `${new Date().toISOString()} url=${url} status=${r.http_status} overall=${r.overall} grade=${r.grade} cost_usd=0 out=${dir}\n`);
+      appendFileSync(join(outRoot, 'run.log'), `${new Date().toISOString()} url=${url} evidence=${r.evidence_id} status=${r.http_status} overall=${r.overall} grade=${r.grade} cost_usd=0 out=${dir}\n`);
       if (teaserFile) appendFileSync(teaserFile, teaser(r) + `\nFull report: ${join(dir, 'report.pdf')}\n\n`);
       if (a.cursor) appendFileSync(a.cursor, raw + '\n');
       console.log(`${url}: ${r.overall}/100 (${r.grade}) -> ${join(dir, 'report.pdf')}`);
     } catch (e) {
       failures++;
-      appendFileSync(join(outRoot, 'run.log'), `${new Date().toISOString()} url=${url} ERROR ${rootCause(e)}\n`);
+      appendFileSync(join(outRoot, 'run.log'), `${new Date().toISOString()} url=${url} ERROR ${rootCause(e)} retriable=${e.retriable ?? true}\n`);
       console.error(`${url}: FAILED ${rootCause(e)}`);
     }
   }
