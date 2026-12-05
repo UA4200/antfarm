@@ -1,0 +1,21 @@
+{
+  "business": {
+    "name": "Bright Smile Dental (DEMO)",
+    "rebook_url": "https://example.com/book",
+    "phone_display": "(555) 010-0000",
+    "from_email": "frontdesk@example.com",
+    "reply_to": "frontdesk@example.com"
+  },
+  "timezone": "America/Chicago",
+  "quiet_hours": { "start": "20:00", "end": "08:30" },
+  "statuses_to_recover": ["no_show", "missed", "cancelled"],
+  "sequence": [
+    { "step": 1, "after_hours": 2,  "channels": ["whatsapp", "email"], "template": "missed_same_day" },
+    { "step": 2, "after_hours": 24, "channels": ["email"],             "template": "offer_slots" },
+    { "step": 3, "after_hours": 72, "channels": ["whatsapp", "email"], "template": "last_nudge" }
+  ],
+  "channels": {
+    "email":    { "transport": "outbox" },
+    "whatsapp": { "transport": "click_to_chat" }
+  }
+}

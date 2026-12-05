@@ -1,0 +1,305 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [6 0 R 8 0 R 10 0 R] /Count 3 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Length 6095 >>
+stream
+0.078 0.196 0.290 rg 0.00 682.00 612.00 110.00 re f
+BT 1.000 1.000 1.000 rg /F2 22 Tf 50.00 740.00 Td (SEO + AI-Search Audit) Tj ET
+BT 0.812 0.878 0.933 rg /F1 11 Tf 50.00 718.00 Td (http://127.0.0.1:41659/) Tj ET
+BT 0.812 0.878 0.933 rg /F1 9 Tf 50.00 700.00 Td (Audited 2026-12-03  -  Bright Smile Dental \(DEMO\)) Tj ET
+0.122 0.561 0.306 rg 50.00 562.00 120.00 90.00 re f
+BT 1.000 1.000 1.000 rg /F2 40 Tf 86.43 600.00 Td (91) Tj ET
+BT 1.000 1.000 1.000 rg /F2 12 Tf 86.32 576.00 Td (Grade A) Tj ET
+BT 0.102 0.102 0.102 rg /F2 10 Tf 195.00 635.00 Td (Titles & on-page) Tj ET
+0.933 0.933 0.933 rg 195.00 622.00 327.00 7.00 re f
+0.122 0.561 0.306 rg 195.00 622.00 327.00 7.00 re f
+BT 0.122 0.561 0.306 rg /F2 10 Tf 530.00 622.00 Td (100) Tj ET
+BT 0.102 0.102 0.102 rg /F2 10 Tf 195.00 609.00 Td (Structured data) Tj ET
+0.933 0.933 0.933 rg 195.00 596.00 327.00 7.00 re f
+0.122 0.561 0.306 rg 195.00 596.00 327.00 7.00 re f
+BT 0.122 0.561 0.306 rg /F2 10 Tf 530.00 596.00 Td (100) Tj ET
+BT 0.102 0.102 0.102 rg /F2 10 Tf 195.00 583.00 Td (Speed & technical) Tj ET
+0.933 0.933 0.933 rg 195.00 570.00 327.00 7.00 re f
+0.816 0.541 0.000 rg 195.00 570.00 206.01 7.00 re f
+BT 0.816 0.541 0.000 rg /F2 10 Tf 530.00 570.00 Td (63) Tj ET
+BT 0.102 0.102 0.102 rg /F2 10 Tf 195.00 557.00 Td (Local listings) Tj ET
+0.933 0.933 0.933 rg 195.00 544.00 327.00 7.00 re f
+0.122 0.561 0.306 rg 195.00 544.00 327.00 7.00 re f
+BT 0.122 0.561 0.306 rg /F2 10 Tf 530.00 544.00 Td (100) Tj ET
+BT 0.102 0.102 0.102 rg /F2 10 Tf 195.00 531.00 Td (AI-search readiness) Tj ET
+0.933 0.933 0.933 rg 195.00 518.00 327.00 7.00 re f
+0.122 0.561 0.306 rg 195.00 518.00 294.30 7.00 re f
+BT 0.122 0.561 0.306 rg /F2 10 Tf 530.00 518.00 Td (90) Tj ET
+BT 0.078 0.196 0.290 rg /F2 14 Tf 50.00 483.10 Td (Summary) Tj ET
+BT 0.102 0.102 0.102 rg /F1 10.5 Tf 50.00 466.93 Td (Overall score 91/100 \(grade A\). Strongest area: Titles & on-page \(100\). Weakest area: Speed & technical) Tj ET
+BT 0.102 0.102 0.102 rg /F1 10.5 Tf 50.00 452.75 Td (\(63\). 2 check\(s\) failed outright. The single highest-impact fix is: https.) Tj ET
+BT 0.078 0.196 0.290 rg /F2 14 Tf 50.00 423.85 Td (Top fixes, in order of impact) Tj ET
+BT 0.102 0.102 0.102 rg /F2 10.5 Tf 50.00 407.68 Td (1. HTTPS \(Speed & technical\)) Tj ET
+BT 0.400 0.400 0.400 rg /F1 10 Tf 64.00 394.18 Td (Serve the site over HTTPS with a redirect from HTTP.) Tj ET
+BT 0.102 0.102 0.102 rg /F2 10.5 Tf 50.00 376.00 Td (2. Text compression \(Speed & technical\)) Tj ET
+BT 0.400 0.400 0.400 rg /F1 10 Tf 64.00 362.50 Td (Enable gzip or Brotli on the server/CDN.) Tj ET
+BT 0.102 0.102 0.102 rg /F2 10.5 Tf 50.00 344.32 Td (3. Content depth \(AI-search readiness\)) Tj ET
+BT 0.400 0.400 0.400 rg /F1 10 Tf 64.00 330.82 Td (AI answers quote specific, factual pages. Add service details, prices/ranges, areas served.) Tj ET
+0.953 0.965 0.976 rg 50.00 288.82 512.00 24.00 re f
+BT 0.078 0.196 0.290 rg /F2 13 Tf 58.00 295.82 Td (Titles & on-page) Tj ET
+BT 0.122 0.561 0.306 rg /F2 11 Tf 461.96 295.82 Td (100/100  Grade A) Tj ET
+0.122 0.561 0.306 rg 50.00 267.82 38.00 13.00 re f
+BT 1.000 1.000 1.000 rg /F2 7.5 Tf 58.39 271.82 Td (PASS) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 270.82 Td (Title tag) Tj ET
+BT 0.102 0.102 0.102 rg /F1 9 Tf 240.00 270.82 Td ("Family Dentist in Springfield | Bright Smile Dental" \(51 chars\)) Tj ET
+0.886 0.886 0.886 rg 50.00 263.82 512.00 0.60 re f
+0.122 0.561 0.306 rg 50.00 245.82 38.00 13.00 re f
+BT 1.000 1.000 1.000 rg /F2 7.5 Tf 58.39 249.82 Td (PASS) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 248.82 Td (Meta description) Tj ET
+BT 0.102 0.102 0.102 rg /F1 9 Tf 240.00 248.82 Td (144 chars) Tj ET
+0.886 0.886 0.886 rg 50.00 241.82 512.00 0.60 re f
+0.122 0.561 0.306 rg 50.00 223.82 38.00 13.00 re f
+BT 1.000 1.000 1.000 rg /F2 7.5 Tf 58.39 227.82 Td (PASS) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 226.82 Td (Single H1) Tj ET
+BT 0.102 0.102 0.102 rg /F1 9 Tf 240.00 226.82 Td (1 H1: "Family dentist in Springfield") Tj ET
+0.886 0.886 0.886 rg 50.00 219.82 512.00 0.60 re f
+0.122 0.561 0.306 rg 50.00 201.82 38.00 13.00 re f
+BT 1.000 1.000 1.000 rg /F2 7.5 Tf 58.39 205.82 Td (PASS) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 204.82 Td (Canonical URL) Tj ET
+BT 0.102 0.102 0.102 rg /F1 9 Tf 240.00 204.82 Td (https://bright-smile.example/) Tj ET
+0.886 0.886 0.886 rg 50.00 197.82 512.00 0.60 re f
+0.122 0.561 0.306 rg 50.00 179.82 38.00 13.00 re f
+BT 1.000 1.000 1.000 rg /F2 7.5 Tf 58.39 183.82 Td (PASS) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 182.82 Td (Indexable \(no noindex\)) Tj ET
+BT 0.102 0.102 0.102 rg /F1 9 Tf 240.00 182.82 Td (No robots meta) Tj ET
+0.886 0.886 0.886 rg 50.00 175.82 512.00 0.60 re f
+0.122 0.561 0.306 rg 50.00 157.82 38.00 13.00 re f
+BT 1.000 1.000 1.000 rg /F2 7.5 Tf 58.39 161.82 Td (PASS) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 160.82 Td (HTML lang attribute) Tj ET
+BT 0.102 0.102 0.102 rg /F1 9 Tf 240.00 160.82 Td (en) Tj ET
+0.886 0.886 0.886 rg 50.00 153.82 512.00 0.60 re f
+0.122 0.561 0.306 rg 50.00 135.82 38.00 13.00 re f
+BT 1.000 1.000 1.000 rg /F2 7.5 Tf 58.39 139.82 Td (PASS) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 138.82 Td (Mobile viewport) Tj ET
+BT 0.102 0.102 0.102 rg /F1 9 Tf 240.00 138.82 Td (width=device-width, initial-scale=1) Tj ET
+0.886 0.886 0.886 rg 50.00 131.82 512.00 0.60 re f
+0.122 0.561 0.306 rg 50.00 113.82 38.00 13.00 re f
+BT 1.000 1.000 1.000 rg /F2 7.5 Tf 58.39 117.82 Td (PASS) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 116.82 Td (Social preview \(Open) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 104.82 Td (Graph\)) Tj ET
+BT 0.102 0.102 0.102 rg /F1 9 Tf 240.00 116.82 Td (og:title yes, og:image yes) Tj ET
+0.886 0.886 0.886 rg 50.00 97.82 512.00 0.60 re f
+0.122 0.561 0.306 rg 50.00 79.82 38.00 13.00 re f
+BT 1.000 1.000 1.000 rg /F2 7.5 Tf 58.39 83.82 Td (PASS) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 82.82 Td (Image alt text) Tj ET
+BT 0.102 0.102 0.102 rg /F1 9 Tf 240.00 82.82 Td (0/1 images missing alt) Tj ET
+0.886 0.886 0.886 rg 50.00 75.82 512.00 0.60 re f
+BT 0.5 0.5 0.5 rg /F1 8 Tf 50 25 Td (Page 1 of 3) Tj ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 5 0 R >>
+endobj
+7 0 obj
+<< /Length 7403 >>
+stream
+0.953 0.965 0.976 rg 50.00 704.00 512.00 24.00 re f
+BT 0.078 0.196 0.290 rg /F2 13 Tf 58.00 711.00 Td (Structured data) Tj ET
+BT 0.122 0.561 0.306 rg /F2 11 Tf 461.96 711.00 Td (100/100  Grade A) Tj ET
+0.122 0.561 0.306 rg 50.00 683.00 38.00 13.00 re f
+BT 1.000 1.000 1.000 rg /F2 7.5 Tf 58.39 687.00 Td (PASS) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 686.00 Td (Structured data present) Tj ET
+BT 0.102 0.102 0.102 rg /F1 9 Tf 240.00 686.00 Td (2 JSON-LD node\(s\): dentist, faqpage) Tj ET
+0.886 0.886 0.886 rg 50.00 679.00 512.00 0.60 re f
+0.122 0.561 0.306 rg 50.00 661.00 38.00 13.00 re f
+BT 1.000 1.000 1.000 rg /F2 7.5 Tf 58.39 665.00 Td (PASS) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 664.00 Td (JSON-LD parses) Tj ET
+BT 0.102 0.102 0.102 rg /F1 9 Tf 240.00 664.00 Td (OK) Tj ET
+0.886 0.886 0.886 rg 50.00 657.00 512.00 0.60 re f
+0.122 0.561 0.306 rg 50.00 639.00 38.00 13.00 re f
+BT 1.000 1.000 1.000 rg /F2 7.5 Tf 58.39 643.00 Td (PASS) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 642.00 Td (LocalBusiness type) Tj ET
+BT 0.102 0.102 0.102 rg /F1 9 Tf 240.00 642.00 Td (dentist) Tj ET
+0.886 0.886 0.886 rg 50.00 635.00 512.00 0.60 re f
+0.122 0.561 0.306 rg 50.00 617.00 38.00 13.00 re f
+BT 1.000 1.000 1.000 rg /F2 7.5 Tf 58.39 621.00 Td (PASS) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 620.00 Td (Name, address, phone in) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 608.00 Td (schema) Tj ET
+BT 0.102 0.102 0.102 rg /F1 9 Tf 240.00 620.00 Td (name yes, address yes, telephone yes) Tj ET
+0.886 0.886 0.886 rg 50.00 601.00 512.00 0.60 re f
+0.122 0.561 0.306 rg 50.00 583.00 38.00 13.00 re f
+BT 1.000 1.000 1.000 rg /F2 7.5 Tf 58.39 587.00 Td (PASS) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 586.00 Td (Opening hours) Tj ET
+BT 0.102 0.102 0.102 rg /F1 9 Tf 240.00 586.00 Td (Present) Tj ET
+0.886 0.886 0.886 rg 50.00 579.00 512.00 0.60 re f
+0.122 0.561 0.306 rg 50.00 561.00 38.00 13.00 re f
+BT 1.000 1.000 1.000 rg /F2 7.5 Tf 58.39 565.00 Td (PASS) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 564.00 Td (Geo coordinates) Tj ET
+BT 0.102 0.102 0.102 rg /F1 9 Tf 240.00 564.00 Td (Present) Tj ET
+0.886 0.886 0.886 rg 50.00 557.00 512.00 0.60 re f
+0.122 0.561 0.306 rg 50.00 539.00 38.00 13.00 re f
+BT 1.000 1.000 1.000 rg /F2 7.5 Tf 58.39 543.00 Td (PASS) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 542.00 Td (sameAs profile links) Tj ET
+BT 0.102 0.102 0.102 rg /F1 9 Tf 240.00 542.00 Td (3 link\(s\)) Tj ET
+0.886 0.886 0.886 rg 50.00 535.00 512.00 0.60 re f
+0.122 0.561 0.306 rg 50.00 517.00 38.00 13.00 re f
+BT 1.000 1.000 1.000 rg /F2 7.5 Tf 58.39 521.00 Td (PASS) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 520.00 Td (Review / rating markup) Tj ET
+BT 0.102 0.102 0.102 rg /F1 9 Tf 240.00 520.00 Td (Present) Tj ET
+0.886 0.886 0.886 rg 50.00 513.00 512.00 0.60 re f
+0.953 0.965 0.976 rg 50.00 472.00 512.00 24.00 re f
+BT 0.078 0.196 0.290 rg /F2 13 Tf 58.00 479.00 Td (Speed & technical) Tj ET
+BT 0.816 0.541 0.000 rg /F2 11 Tf 467.80 479.00 Td (63/100  Grade D) Tj ET
+0.122 0.561 0.306 rg 50.00 451.00 38.00 13.00 re f
+BT 1.000 1.000 1.000 rg /F2 7.5 Tf 58.39 455.00 Td (PASS) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 454.00 Td (Server response \(TTFB\)) Tj ET
+BT 0.102 0.102 0.102 rg /F1 9 Tf 240.00 454.00 Td (12 ms) Tj ET
+0.886 0.886 0.886 rg 50.00 447.00 512.00 0.60 re f
+0.122 0.561 0.306 rg 50.00 429.00 38.00 13.00 re f
+BT 1.000 1.000 1.000 rg /F2 7.5 Tf 58.39 433.00 Td (PASS) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 432.00 Td (HTML weight) Tj ET
+BT 0.102 0.102 0.102 rg /F1 9 Tf 240.00 432.00 Td (4 KB) Tj ET
+0.886 0.886 0.886 rg 50.00 425.00 512.00 0.60 re f
+0.761 0.231 0.165 rg 50.00 407.00 38.00 13.00 re f
+BT 1.000 1.000 1.000 rg /F2 7.5 Tf 60.60 411.00 Td (FAIL) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 410.00 Td (Text compression) Tj ET
+BT 0.102 0.102 0.102 rg /F1 9 Tf 240.00 410.00 Td (none) Tj ET
+BT 0.400 0.400 0.400 rg /F1 9 Tf 240.00 398.00 Td (Fix: Enable gzip or Brotli on the server/CDN.) Tj ET
+0.886 0.886 0.886 rg 50.00 391.00 512.00 0.60 re f
+0.122 0.561 0.306 rg 50.00 373.00 38.00 13.00 re f
+BT 1.000 1.000 1.000 rg /F2 7.5 Tf 58.39 377.00 Td (PASS) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 376.00 Td (Render-blocking scripts) Tj ET
+BT 0.102 0.102 0.102 rg /F1 9 Tf 240.00 376.00 Td (0 blocking of 1 external) Tj ET
+0.886 0.886 0.886 rg 50.00 369.00 512.00 0.60 re f
+0.122 0.561 0.306 rg 50.00 351.00 38.00 13.00 re f
+BT 1.000 1.000 1.000 rg /F2 7.5 Tf 58.39 355.00 Td (PASS) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 354.00 Td (Stylesheet count) Tj ET
+BT 0.102 0.102 0.102 rg /F1 9 Tf 240.00 354.00 Td (1 stylesheet\(s\)) Tj ET
+0.886 0.886 0.886 rg 50.00 347.00 512.00 0.60 re f
+0.604 0.604 0.604 rg 50.00 329.00 38.00 13.00 re f
+BT 1.000 1.000 1.000 rg /F2 7.5 Tf 62.37 333.00 Td (N/A) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 332.00 Td (Lazy-loaded images) Tj ET
+BT 0.102 0.102 0.102 rg /F1 9 Tf 240.00 332.00 Td (1/1 lazy) Tj ET
+0.886 0.886 0.886 rg 50.00 325.00 512.00 0.60 re f
+0.761 0.231 0.165 rg 50.00 307.00 38.00 13.00 re f
+BT 1.000 1.000 1.000 rg /F2 7.5 Tf 60.60 311.00 Td (FAIL) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 310.00 Td (HTTPS) Tj ET
+BT 0.102 0.102 0.102 rg /F1 9 Tf 240.00 310.00 Td (http://127.0.0.1:41659/) Tj ET
+BT 0.400 0.400 0.400 rg /F1 9 Tf 240.00 298.00 Td (Fix: Serve the site over HTTPS with a redirect from HTTP.) Tj ET
+0.886 0.886 0.886 rg 50.00 291.00 512.00 0.60 re f
+0.953 0.965 0.976 rg 50.00 250.00 512.00 24.00 re f
+BT 0.078 0.196 0.290 rg /F2 13 Tf 58.00 257.00 Td (Local listings) Tj ET
+BT 0.122 0.561 0.306 rg /F2 11 Tf 461.96 257.00 Td (100/100  Grade A) Tj ET
+0.122 0.561 0.306 rg 50.00 229.00 38.00 13.00 re f
+BT 1.000 1.000 1.000 rg /F2 7.5 Tf 58.39 233.00 Td (PASS) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 232.00 Td (Click-to-call link) Tj ET
+BT 0.102 0.102 0.102 rg /F1 9 Tf 240.00 232.00 Td (tel:+15550100000) Tj ET
+0.886 0.886 0.886 rg 50.00 225.00 512.00 0.60 re f
+0.122 0.561 0.306 rg 50.00 207.00 38.00 13.00 re f
+BT 1.000 1.000 1.000 rg /F2 7.5 Tf 58.39 211.00 Td (PASS) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 210.00 Td (Phone matches schema) Tj ET
+BT 0.102 0.102 0.102 rg /F1 9 Tf 240.00 210.00 Td (schema 5550100000; page shows 5550100000) Tj ET
+0.886 0.886 0.886 rg 50.00 203.00 512.00 0.60 re f
+0.122 0.561 0.306 rg 50.00 185.00 38.00 13.00 re f
+BT 1.000 1.000 1.000 rg /F2 7.5 Tf 58.39 189.00 Td (PASS) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 188.00 Td (Map / directions) Tj ET
+BT 0.102 0.102 0.102 rg /F1 9 Tf 240.00 188.00 Td (Embedded map) Tj ET
+0.886 0.886 0.886 rg 50.00 181.00 512.00 0.60 re f
+0.122 0.561 0.306 rg 50.00 163.00 38.00 13.00 re f
+BT 1.000 1.000 1.000 rg /F2 7.5 Tf 58.39 167.00 Td (PASS) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 166.00 Td (Google Business Profile) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 154.00 Td (linked) Tj ET
+BT 0.102 0.102 0.102 rg /F1 9 Tf 240.00 166.00 Td (Linked) Tj ET
+0.886 0.886 0.886 rg 50.00 147.00 512.00 0.60 re f
+0.122 0.561 0.306 rg 50.00 129.00 38.00 13.00 re f
+BT 1.000 1.000 1.000 rg /F2 7.5 Tf 58.39 133.00 Td (PASS) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 132.00 Td (Directory listings referenced) Tj ET
+BT 0.102 0.102 0.102 rg /F1 9 Tf 240.00 132.00 Td (Google Business Profile, Yelp, Facebook, Apple Maps) Tj ET
+0.886 0.886 0.886 rg 50.00 125.00 512.00 0.60 re f
+BT 0.5 0.5 0.5 rg /F1 8 Tf 50 25 Td (Page 2 of 3) Tj ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 7 0 R >>
+endobj
+9 0 obj
+<< /Length 3757 >>
+stream
+0.953 0.965 0.976 rg 50.00 704.00 512.00 24.00 re f
+BT 0.078 0.196 0.290 rg /F2 13 Tf 58.00 711.00 Td (AI-search readiness) Tj ET
+BT 0.122 0.561 0.306 rg /F2 11 Tf 468.44 711.00 Td (90/100  Grade A) Tj ET
+0.122 0.561 0.306 rg 50.00 683.00 38.00 13.00 re f
+BT 1.000 1.000 1.000 rg /F2 7.5 Tf 58.39 687.00 Td (PASS) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 686.00 Td (AI crawlers allowed) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 674.00 Td (\(robots.txt\)) Tj ET
+BT 0.102 0.102 0.102 rg /F1 9 Tf 240.00 686.00 Td (All allowed) Tj ET
+0.886 0.886 0.886 rg 50.00 667.00 512.00 0.60 re f
+0.122 0.561 0.306 rg 50.00 649.00 38.00 13.00 re f
+BT 1.000 1.000 1.000 rg /F2 7.5 Tf 58.39 653.00 Td (PASS) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 652.00 Td (llms.txt published) Tj ET
+BT 0.102 0.102 0.102 rg /F1 9 Tf 240.00 652.00 Td (119 bytes) Tj ET
+0.886 0.886 0.886 rg 50.00 645.00 512.00 0.60 re f
+0.122 0.561 0.306 rg 50.00 627.00 38.00 13.00 re f
+BT 1.000 1.000 1.000 rg /F2 7.5 Tf 58.39 631.00 Td (PASS) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 630.00 Td (XML sitemap) Tj ET
+BT 0.102 0.102 0.102 rg /F1 9 Tf 240.00 630.00 Td (Found) Tj ET
+0.886 0.886 0.886 rg 50.00 623.00 512.00 0.60 re f
+0.122 0.561 0.306 rg 50.00 605.00 38.00 13.00 re f
+BT 1.000 1.000 1.000 rg /F2 7.5 Tf 58.39 609.00 Td (PASS) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 608.00 Td (Q&A content \(answerable) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 596.00 Td (by AI\)) Tj ET
+BT 0.102 0.102 0.102 rg /F1 9 Tf 240.00 608.00 Td (4 question heading\(s\), FAQPage schema) Tj ET
+0.886 0.886 0.886 rg 50.00 589.00 512.00 0.60 re f
+0.816 0.541 0.000 rg 50.00 571.00 38.00 13.00 re f
+BT 1.000 1.000 1.000 rg /F2 7.5 Tf 56.86 575.00 Td (WARN) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 574.00 Td (Content depth) Tj ET
+BT 0.102 0.102 0.102 rg /F1 9 Tf 240.00 574.00 Td (347 words) Tj ET
+BT 0.400 0.400 0.400 rg /F1 9 Tf 240.00 562.00 Td (Fix: AI answers quote specific, factual pages. Add service details, prices/ranges,) Tj ET
+BT 0.400 0.400 0.400 rg /F1 9 Tf 240.00 550.00 Td (areas served.) Tj ET
+0.886 0.886 0.886 rg 50.00 543.00 512.00 0.60 re f
+0.122 0.561 0.306 rg 50.00 525.00 38.00 13.00 re f
+BT 1.000 1.000 1.000 rg /F2 7.5 Tf 58.39 529.00 Td (PASS) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 528.00 Td (Entity clarity) Tj ET
+BT 0.102 0.102 0.102 rg /F2 9.5 Tf 96.00 516.00 Td (\(who/where/what\)) Tj ET
+BT 0.102 0.102 0.102 rg /F1 9 Tf 240.00 528.00 Td (Schema + title + H1 agree on business and service) Tj ET
+0.886 0.886 0.886 rg 50.00 509.00 512.00 0.60 re f
+BT 0.078 0.196 0.290 rg /F2 12 Tf 50.00 473.80 Td (What this report does and does not measure) Tj ET
+BT 0.400 0.400 0.400 rg /F1 9 Tf 50.00 459.65 Td (- Local listings are judged from on-site signals \(links, schema, NAP\). Listing accuracy on Google, Apple, Bing and Yelp is not) Tj ET
+BT 0.400 0.400 0.400 rg /F1 9 Tf 50.00 447.50 Td (verified by this report.) Tj ET
+BT 0.400 0.400 0.400 rg /F1 9 Tf 50.00 433.35 Td (- AI-search readiness measures whether AI engines can crawl, understand and quote the site. It does not measure how often) Tj ET
+BT 0.400 0.400 0.400 rg /F1 9 Tf 50.00 421.20 Td (the business is cited in AI answers today.) Tj ET
+BT 0.400 0.400 0.400 rg /F1 9 Tf 50.00 407.05 Td (- Speed uses server timing from one request. Lighthouse lab data is included only when the free PageSpeed Insights API) Tj ET
+BT 0.400 0.400 0.400 rg /F1 9 Tf 50.00 394.90 Td (responded.) Tj ET
+BT 0.400 0.400 0.400 rg /F1 9 Tf 50.00 380.75 Td (- Rankings, backlinks and traffic are out of scope.) Tj ET
+BT 0.604 0.604 0.604 rg /F1 8.5 Tf 50.00 367.28 Td (Generated by the Open Empire SEO/GEO audit agent. Cost of this audit: $0.) Tj ET
+BT 0.5 0.5 0.5 rg /F1 8 Tf 50 25 Td (Page 3 of 3) Tj ET
+endstream
+endobj
+10 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 9 0 R >>
+endobj
+xref
+0 11
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000134 00000 n 
+0000000231 00000 n 
+0000000333 00000 n 
+0000006480 00000 n 
+0000006616 00000 n 
+0000014071 00000 n 
+0000014207 00000 n 
+0000018016 00000 n 
+trailer
+<< /Size 11 /Root 1 0 R >>
+startxref
+18153
+%%EOF

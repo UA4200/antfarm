@@ -1,0 +1,12 @@
+{
+  "name": "task-09-seo-geo-audit",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "SEO + GEO (AI-search) audit agent with a scored PDF report. Zero dependencies, $0.",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test \"test/*.test.mjs\"",
+    "demo": "node test/serve-fixtures.mjs"
+  }
+}
