@@ -1,0 +1,130 @@
+{
+  "_note": "Sample data only. Every value here is a placeholder for a fictional business. Replace per prospect, then run `node build.mjs`.",
+  "name": "Northside Family Dental",
+  "tagline": "Gentle, on-time dental care for the whole family",
+  "about": "Placeholder about text. Describe who the business serves, how long it has operated, what makes a visit easy (parking, evening hours, languages spoken, insurance accepted) and the neighbourhoods it covers. Two or three honest sentences help both people and AI search engines understand the business.",
+  "category": "Dentist",
+  "schemaType": "Dentist",
+  "phoneDisplay": "(555) 010-0199",
+  "phoneE164": "+15550100199",
+  "whatsappE164": "",
+  "email": "",
+  "address": {
+    "street": "100 Example Ave, Suite 2",
+    "city": "Springfield",
+    "region": "IL",
+    "postal": "62700",
+    "country": "US"
+  },
+  "geo": {
+    "lat": 39.7817,
+    "lng": -89.6501
+  },
+  "hours": [
+    {
+      "days": "Mon–Thu",
+      "open": "08:00",
+      "close": "17:00",
+      "schema": [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday"
+      ]
+    },
+    {
+      "days": "Fri",
+      "open": "08:00",
+      "close": "13:00",
+      "schema": [
+        "Friday"
+      ]
+    }
+  ],
+  "brand": {
+    "primary": "#0f5c8c",
+    "accent": "#f2a541",
+    "ink": "#14212b"
+  },
+  "siteUrl": "https://example.com",
+  "sameAs": [],
+  "_sameAsHelp": "Public profile URLs for the business (Google Business Profile, Facebook, Yelp, Instagram). Feeds schema.org sameAs.",
+  "ogImage": "",
+  "demo": {
+    "_help": "enabled:true for any preview built for a business that has not commissioned it. Adds a visible 'demo preview, not official site' banner, noindex, and robots Disallow. Turn off only after the business signs.",
+    "enabled": true,
+    "preparedFor": "Northside Family Dental"
+  },
+  "booking": {
+    "_help": "mode: 'embed' shows embedUrl in an iframe (Cal.com, Calendly, Square, etc). mode: 'request' shows a form that opens WhatsApp, SMS or email on the visitor's own device. Nothing is sent by this site.",
+    "mode": "request",
+    "embedUrl": "",
+    "ctaLabel": "Book an appointment"
+  },
+  "services": [
+    {
+      "name": "Checkups & cleanings",
+      "desc": "Exams, X-rays and a thorough clean every six months.",
+      "price": "From $99"
+    },
+    {
+      "name": "Fillings & crowns",
+      "desc": "Tooth-coloured fillings and same-week crowns.",
+      "price": ""
+    },
+    {
+      "name": "Teeth whitening",
+      "desc": "In-chair or take-home whitening with lasting results.",
+      "price": "From $249"
+    },
+    {
+      "name": "Emergency visits",
+      "desc": "Same-day appointments for pain, chips and swelling.",
+      "price": ""
+    },
+    {
+      "name": "Kids' dentistry",
+      "desc": "Friendly first visits and sealants for children.",
+      "price": ""
+    },
+    {
+      "name": "Implants consult",
+      "desc": "Free consultation to plan replacement teeth.",
+      "price": "Free"
+    }
+  ],
+  "reviews": {
+    "_help": "Only paste real reviews the business has permission to show. rating/count feed schema.org markup; leave count 0 to omit AggregateRating.",
+    "rating": 4.9,
+    "count": 3,
+    "sourceLabel": "Google",
+    "sourceUrl": "",
+    "items": [
+      {
+        "author": "Sample reviewer A",
+        "rating": 5,
+        "text": "Placeholder review text. Replace with a real, permitted review."
+      },
+      {
+        "author": "Sample reviewer B",
+        "rating": 5,
+        "text": "Placeholder review text. Replace with a real, permitted review."
+      },
+      {
+        "author": "Sample reviewer C",
+        "rating": 5,
+        "text": "Placeholder review text. Replace with a real, permitted review."
+      }
+    ]
+  },
+  "faq": [
+    {
+      "q": "Do you take new patients?",
+      "a": "Yes. Call or request a time and we will confirm within one business day."
+    },
+    {
+      "q": "Is there parking?",
+      "a": "Free parking is available behind the building."
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+sites/
+.geocache.json
+node_modules/
+.env
+.env.*
+gate-report.json
