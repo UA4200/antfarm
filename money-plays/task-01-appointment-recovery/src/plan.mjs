@@ -59,18 +59,23 @@ export function validateConfig(config) {
  * @param {object[]} appointments rows from CSV
  * @param {object} config
  * @param {Date} now
- * @param {{sent: Record<string,string>}} state previously sent message keys
+ * @param {object} state durable per-message state (see normalizeState). Legacy {sent:{}} is accepted.
  * @param {Set<string>} optOuts normalized emails / phones
- * @returns {{actions: object[], skips: object[], deferred: object[]}}
+ * @returns {{actions: object[], skips: object[], deferred: object[], held: object[]}}
  */
-export function planRecovery(appointments, config, now, state = { sent: {} }, optOuts = new Set()) {
+export function planRecovery(appointments, config, now, state = emptyState(), optOuts = new Set()) {
+  const messages = normalizeState(state).messages;
+  // A key that is pending, queued or sent is never planned again. Only an explicit failure is retried.
+  const handled = (key) => Boolean(messages[key]) && messages[key].status !== 'failed';
+  const handledPrefix = (prefix) => Object.keys(messages).some((k) => k.startsWith(prefix) && handled(k));
   const errors = validateConfig(config);
   if (errors.length) throw new Error(`Invalid config:\n- ${errors.join('\n- ')}`);
 
   const recover = new Set(config.statuses_to_recover ?? ['no_show', 'missed', 'cancelled']);
   const tz = config.timezone, quiet = config.quiet_hours;
   const steps = [...config.sequence].sort((a, b) => a.after_hours - b.after_hours);
-  const actions = [], skips = [], deferred = [];
+  const actions = [], skips = [], deferred = [], held = [];
+  const batchKeys = new Set(), batchRecipients = new Set();
   const nowQuiet = inQuietHours(now, tz, quiet);
 
   const people = appointments.map((a) => ({
@@ -97,9 +102,8 @@ export function planRecovery(appointments, config, now, state = { sent: {} }, op
       .filter((x) => x.dueAt <= now);
     if (due.length === 0) continue;
     const { s: step, dueAt } = due[due.length - 1];
-    const laterSent = steps.some((s) => s.after_hours >= step.after_hours &&
-      Object.keys(state.sent).some((k) => k.startsWith(`${id}:${s.step}:`)));
-    if (laterSent) continue; // this step (or a later one) already went out
+    // A later step already went out: this one is stale.
+    if (steps.some((s) => s.after_hours > step.after_hours && handledPrefix(`${id}:${s.step}:`))) continue;
 
     const vars = {
       first_name: a.first_name || 'there',
@@ -115,10 +119,21 @@ export function planRecovery(appointments, config, now, state = { sent: {} }, op
       const to = channel === 'email' ? a._email : a._wa;
       const consent = channel === 'email' ? yes(a.email_opt_in) : yes(a.whatsapp_opt_in);
       const base = { key, appointment_id: id, step: step.step, channel };
+      const prior = messages[key];
+      if (prior?.status === 'pending') {
+        held.push({ ...base, reason: 'previous attempt unconfirmed (run was interrupted mid-delivery). ' +
+          'Check the outbox / mail log, then set its status in state.json to "sent" or "failed".' });
+        continue;
+      }
+      if (handled(key)) continue; // already queued or sent: never again
+      if (batchKeys.has(key)) { skips.push({ ...base, reason: 'duplicate row in this batch' }); continue; }
       if (!to) { skips.push({ ...base, reason: `no valid ${channel} contact` }); continue; }
       if (!consent) { skips.push({ ...base, reason: `no ${channel} opt-in` }); continue; }
       if (optOuts.has(to)) { skips.push({ ...base, reason: 'opted out' }); continue; }
+      const rcpt = `${channel}:${to}:${step.step}`;
+      if (batchRecipients.has(rcpt)) { skips.push({ ...base, reason: 'duplicate recipient in this batch' }); continue; }
       if (nowQuiet) { deferred.push({ ...base, reason: 'quiet hours now; will send after quiet window' }); continue; }
+      batchKeys.add(key); batchRecipients.add(rcpt);
       actions.push({
         ...base, to, due_at: dueAt.toISOString(), template: step.template,
         subject: msg.subject, body: `${msg.body}\n\n${OPT_OUT_LINE[channel]}`,
@@ -126,5 +141,17 @@ export function planRecovery(appointments, config, now, state = { sent: {} }, op
       });
     }
   }
-  return { actions, skips, deferred };
+  return { actions, skips, deferred, held };
+}
+
+export const emptyState = () => ({ version: 2, messages: {} });
+
+/** Accepts v2 state or the v1 {sent:{key: iso}} shape (v1 recorded queued messages as "sent"). */
+export function normalizeState(state) {
+  if (state?.version === 2 && state.messages) return state;
+  const out = emptyState();
+  for (const [key, at] of Object.entries(state?.sent ?? {})) {
+    out.messages[key] = { status: 'sent', updated_at: at, migrated_from: 'v1' };
+  }
+  return out;
 }

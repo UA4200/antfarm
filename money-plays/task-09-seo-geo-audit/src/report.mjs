@@ -18,7 +18,7 @@ export function buildPdf(result) {
   pdf.rect(0, pdf.height - 110, width, 110, C.brand);
   pdf.text(m, pdf.height - 52, 'SEO + AI-Search Audit', { size: 22, bold: true, color: '#ffffff' });
   pdf.text(m, pdf.height - 74, result.url, { size: 11, color: '#cfe0ee' });
-  pdf.text(m, pdf.height - 92, `Audited ${result.audited_at.slice(0, 10)}${result.business ? `  -  ${result.business}` : ''}`, { size: 9, color: '#cfe0ee' });
+  pdf.text(m, pdf.height - 92, `Audited ${result.audited_at.slice(0, 10)}${result.business ? `  -  ${result.business}` : ''}${result.evidence_id ? `  -  Evidence ${result.evidence_id}` : ''}`, { size: 9, color: '#cfe0ee' });
   pdf.y = pdf.height - 140;
 
   // Overall score block

@@ -4,14 +4,21 @@
 //
 // Modes:
 //   dry-run (default)  plan + write outbox/queue, record nothing
-//   queue              same, and record keys in state.json so re-runs don't duplicate
-//   live               queue + actually send email via local sendmail (if configured)
+//   queue              same, and record each message in state.json as "queued" so re-runs never duplicate
+//   live               queue + actually send email via local sendmail (if configured AND RECOVERY_ALLOW_LIVE=1)
+//
+// Never-twice guarantees (Dot review DOT-20261205-PR-ANT-02):
+//   - one run per out dir at a time (.recover.lock)
+//   - duplicate rows / recipients in one batch are collapsed
+//   - each message is written to state.json as "pending" BEFORE delivery and updated right after,
+//     so a crash mid-batch leaves a record; a pending message is held for review, never resent
 import { readFileSync, writeFileSync, mkdirSync, existsSync, appendFileSync } from 'node:fs';
+import { loadState, saveState, setMessage, acquireLock } from './src/state.mjs';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { parseCsv } from './src/csv.mjs';
 import { planRecovery, normalizeEmail, normalizePhone } from './src/plan.mjs';
-import { deliver, buildQueueHtml } from './src/channels.mjs';
+import { deliverOne, buildQueueHtml } from './src/channels.mjs';
 
 const { values: args } = parseArgs({
   options: {
@@ -36,9 +43,16 @@ const now = args.now ? new Date(args.now) : new Date();
 if (Number.isNaN(now.getTime())) { console.error('Invalid --now'); process.exit(2); }
 
 const config = JSON.parse(readFileSync(args.config, 'utf8'));
+if (args.mode === 'live' && config.channels?.email?.transport === 'sendmail' && process.env.RECOVERY_ALLOW_LIVE !== '1') {
+  console.error('Live sendmail is disabled in the draft lane. Set RECOVERY_ALLOW_LIVE=1 only with Nathan\'s approval.');
+  process.exit(2);
+}
 const appointments = parseCsv(readFileSync(args.input, 'utf8'));
 const statePath = join(outDir, 'state.json');
-const state = existsSync(statePath) ? JSON.parse(readFileSync(statePath, 'utf8')) : { sent: {} };
+
+let releaseLock;
+try { releaseLock = acquireLock(outDir); }
+catch (e) { console.error(e.message); process.exit(3); }
 
 const optOuts = new Set();
 for (const f of [args.optouts, join(outDir, 'optouts.txt')].filter(Boolean)) {
@@ -49,34 +63,53 @@ for (const f of [args.optouts, join(outDir, 'optouts.txt')].filter(Boolean)) {
   }
 }
 
+const recording = args.mode !== 'dry-run';
+const state = loadState(statePath);
 let plan;
-try { plan = planRecovery(appointments, config, now, state, optOuts); }
-catch (e) { console.error(e.message); process.exit(1); }
-
-const results = deliver(plan.actions, { config, outDir, mode: args.mode, now });
-writeFileSync(join(outDir, 'queue.html'), buildQueueHtml(plan.actions, results, { business: config.business, now, mode: args.mode }));
-
-if (args.mode !== 'dry-run') {
-  for (const r of results) if (r.status !== 'failed') state.sent[r.key] = now.toISOString();
-  writeFileSync(statePath, JSON.stringify(state, null, 2));
+const results = [];
+try {
+  plan = planRecovery(appointments, config, now, state, optOuts);
+  for (const a of plan.actions) {
+    if (recording) {
+      setMessage(state, a.key, { status: 'pending', channel: a.channel, to: a.to, mode: args.mode,
+        attempts: (state.messages[a.key]?.attempts ?? 0) + 1 }, now);
+      saveState(statePath, state); // write-ahead: recorded before anything leaves the machine
+    }
+    const r = deliverOne(a, { config, outDir, mode: args.mode, now });
+    results.push(r);
+    if (recording) {
+      setMessage(state, a.key, { status: r.status, error: r.error }, now);
+      saveState(statePath, state);
+    }
+  }
+} catch (e) {
+  console.error(e.message);
+  releaseLock();
+  process.exit(1);
 }
+releaseLock();
+// Per-run file names use the wall-clock run time, so a re-run with the same --now never overwrites earlier evidence.
+const stamp = `${new Date().toISOString().replace(/[:.]/g, '-')}-${process.pid}`;
+const queueHtml = buildQueueHtml(plan.actions, results, { business: config.business, now, mode: args.mode });
+writeFileSync(join(outDir, `queue-${stamp}.html`), queueHtml);
+if (plan.actions.length || !existsSync(join(outDir, 'queue.html'))) writeFileSync(join(outDir, 'queue.html'), queueHtml); // latest non-empty queue
 
-const stamp = now.toISOString().replace(/[:.]/g, '-');
 const summary = {
   task: 'TASK-01 appointment recovery', ran_at: new Date().toISOString(), as_of: now.toISOString(), mode: args.mode,
   cost_usd: 0, input: resolve(args.input), appointments: appointments.length,
   queued: results.filter((r) => r.status === 'queued').length,
   sent: results.filter((r) => r.status === 'sent').length,
   failed: results.filter((r) => r.status === 'failed').length,
-  deferred: plan.deferred.length, skipped: plan.skips.length,
-  results, skips: plan.skips, deferred_items: plan.deferred,
+  deferred: plan.deferred.length, skipped: plan.skips.length, held: plan.held.length,
+  results, skips: plan.skips, deferred_items: plan.deferred, held_items: plan.held,
 };
 writeFileSync(join(outDir, `run-${stamp}.json`), JSON.stringify(summary, null, 2));
 appendFileSync(join(outDir, 'run.log'),
   `${summary.ran_at} as_of=${summary.as_of} mode=${args.mode} appts=${summary.appointments} queued=${summary.queued} ` +
-  `sent=${summary.sent} failed=${summary.failed} deferred=${summary.deferred} skipped=${summary.skipped} cost_usd=0\n`);
+  `sent=${summary.sent} failed=${summary.failed} deferred=${summary.deferred} skipped=${summary.skipped} held=${summary.held} cost_usd=0\n`);
 
 console.log(`TASK-01 ${args.mode}: ${summary.queued} queued, ${summary.sent} sent, ${summary.failed} failed, ` +
-  `${summary.deferred} deferred, ${summary.skipped} skipped -> ${outDir}`);
+  `${summary.deferred} deferred, ${summary.skipped} skipped, ${summary.held} held for review -> ${outDir}`);
+for (const h of plan.held) console.error(`HELD ${h.key}: ${h.reason}`);
 console.log(`Review: ${join(outDir, 'queue.html')}`);
-process.exit(summary.failed ? 1 : 0);
+process.exit(summary.failed || summary.held ? 1 : 0);

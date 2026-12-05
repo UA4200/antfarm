@@ -18,14 +18,21 @@ There are no credentials in this folder. `config.example.json` uses `example.com
 
 ```bash
 cd money-plays/task-01-appointment-recovery
-npm test                     # 7 unit tests
+npm test                     # 14 tests, incl. replay / duplicate rows / overlapping runs / crash mid-batch
 npm run demo                 # sample data, fixed clock -> ./logs/task-01-build/
 # On the mini, into the agreed logs folder:
 node recover.mjs --config client.json --input appointments.csv \
   --out ~/.openclaw/workspace/money-plays/logs/task-01-build --mode queue
 ```
 
-Modes: `dry-run` (default) records nothing. `queue` records sent keys in `state.json`, so re-runs never duplicate. `live` is `queue` plus real email through sendmail, and only if `channels.email.transport` is `"sendmail"`.
+Modes: `dry-run` (default) records nothing. `queue` records every message in `state.json` as `queued`, so re-runs never duplicate. `live` is `queue` plus real email through sendmail, and only if `channels.email.transport` is `"sendmail"` **and** the environment has `RECOVERY_ALLOW_LIVE=1`. Live is off in the draft lane; turning it on needs Nathan's approval.
+
+## Never twice
+- **One run at a time** per out dir (`.recover.lock`). A second run exits with code 3. A lock left by a crashed run is taken over once its process is gone (or after 2 hours).
+- **Duplicate rows and recipients** in one CSV are collapsed: one message per appointment/step/channel and per recipient/step/channel.
+- **Write-ahead state.** Each message is saved as `pending` before delivery and updated to `queued`, `sent` or `failed` right after (atomic writes). `queued` means a person still has to act (review the `.eml`, tap the WhatsApp link); only an accepted sendmail hand-off is `sent`.
+- **Crash mid-batch.** A message still `pending` on the next run is **held**, never resent. The run exits 1 and lists it under `held_items`. Check the outbox or mail log, then set its status in `state.json` to `sent` or `failed`. Only `failed` messages are retried.
+- Old `state.json` files (`{"sent": {...}}`) are read as `sent`, so nothing already recorded goes out again.
 
 ## Input CSV
 
@@ -40,11 +47,11 @@ The tool recovers `no_show`, `missed`, and `cancelled` (configurable). The perso
 - Every message carries a STOP line, and email carries a `List-Unsubscribe` header.
 
 ## Output (per run, in `--out`)
-- `queue.html`: the front-desk review page with WhatsApp buttons
+- `queue.html`: the front-desk review page with WhatsApp buttons (latest run that had messages; an empty re-run no longer wipes it). Every run also writes `queue-<run time>.html`.
 - `outbox/email/*.eml`
-- `run-<as_of>.json`: full results, skips with reasons, `cost_usd: 0`
+- `run-<run time>-<pid>.json`: full results, skips, held items with reasons, `cost_usd: 0`. Never overwritten by a re-run.
 - `run.log`: one line appended per run
-- `state.json`: written only in `queue` / `live` mode
+- `state.json`: written only in `queue` / `live` mode (`{version: 2, messages: {key: {status, channel, to, attempts, updated_at}}}`)
 
 ## Not done yet
 - Calendar connectors (Google Calendar / Calendly / clinic PMS). Input is CSV for now.
