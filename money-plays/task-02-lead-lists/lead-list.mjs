@@ -6,12 +6,13 @@
 //   --type          dentist | med-spa | hvac | plumber | salon | restaurant  (or --osm-tag key=value for anything else)
 //   --out           output folder (default ~/workspace/money-plays/logs/task-02-lists)
 //   --no-site-check skip the one-GET homepage check (online booking then stays "unknown" for businesses with a site)
-//   --limit N       keep the top N rows (default 0 = all)
-// Output: <out>/<city>-<type>-<YYYY-MM-DD>.csv and a matching .receipt.json.
+//   --limit N       keep the top N rows (default 500, the pack's cap; 0 = all)
+//   --log FILE      run log (default <out>/../task-02.log; pack step 5: count + top 10, appended)
+// Output: <out>/<city>-<type>-<YYYY-MM-DD>.csv and a matching .receipt.json. Homepage checks read robots.txt first.
 // Columns are what TASK-03's map-prospects.mjs reads (name, street, city, region, postal, phone, website, lat, lng,
 // rating, review_count, last_review_date, distress_score). rating / review_count / last_review_date stay BLANK: OSM has
 // no review data and no review source is approved yet. Those score signals are therefore not counted.
-import { writeFileSync, mkdirSync } from "node:fs";
+import { writeFileSync, mkdirSync, appendFileSync } from "node:fs";
 import { join, resolve, dirname } from "node:path";
 import { homedir } from "node:os";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -29,9 +30,10 @@ export const TYPES = {
   restaurant: { label: "Restaurant", selectors: ['["amenity"="restaurant"]'] },
 };
 
-// Score weights. Max 100 once all signals exist; today only the website + booking signals are counted.
-export const WEIGHTS = { noWebsite: 40, brokenWebsite: 30, noOnlineBooking: 25, lowRating: 20, noRecentReviews: 15 };
-export const LOW_RATING = 4.0, STALE_REVIEW_DAYS = 180;
+// Score weights = task pack TASK-02 step (3): no website +3, no online booking +2, <3.5 stars +2, no review in 90 days +1.
+// Max 8 once review data exists; today only website + booking are counted (max 5).
+export const WEIGHTS = { noWebsite: 3, noOnlineBooking: 2, lowRating: 2, noRecentReviews: 1 };
+export const LOW_RATING = 3.5, STALE_REVIEW_DAYS = 90;
 
 // Online booking fingerprints seen on small-business homepages (widgets + common CTA wording).
 export const BOOKING_PATTERNS = [
@@ -121,16 +123,35 @@ export function dedupe(list) {
 }
 
 // ---------- website + booking check (one GET of the homepage) ----------
+// robots.txt: true when the "*" group disallows "/" (the homepage). Missing/unreadable robots.txt = allowed.
+export function robotsBlocksHome(txt) {
+  let applies = false, blocked = false, inGroup = false;
+  for (const line of String(txt).split(/\r?\n/)) {
+    const [k, ...rest] = line.replace(/#.*/, "").split(":"); const key = k.trim().toLowerCase(), v = rest.join(":").trim();
+    if (key === "user-agent") { if (!inGroup) applies = false; inGroup = true; if (v === "*" || /open-empire/i.test(v)) applies = true; }
+    else if (key) { inGroup = false; if (applies && key === "disallow" && (v === "/" || v === "/*")) blocked = true; }
+  }
+  return blocked;
+}
+
+const netErr = e => `unchecked (network: ${e.cause?.code || e.name || "error"})`;
 export async function checkSite(url, { fetchImpl = fetch, timeoutMs = 12000 } = {}) {
   if (!url) return { website_status: "none", online_booking: "no", booking_evidence: "" };
+  const headers = { "user-agent": UA, accept: "text/html" };
   try {
-    const res = await fetchImpl(url, { redirect: "follow", headers: { "user-agent": UA, accept: "text/html" }, signal: AbortSignal.timeout(timeoutMs) });
+    const r = await fetchImpl(new URL("/robots.txt", url).href, { headers, signal: AbortSignal.timeout(timeoutMs) });
+    if (r.ok && robotsBlocksHome(await r.text())) return { website_status: "unchecked (robots.txt)", online_booking: "unknown", booking_evidence: "" };
+  } catch (e) { if (!e.cause?.code || !/ENOTFOUND|EAI_AGAIN/.test(e.cause.code)) return { website_status: netErr(e), online_booking: "unknown", booking_evidence: "" }; }
+  try {
+    const res = await fetchImpl(url, { redirect: "follow", headers, signal: AbortSignal.timeout(timeoutMs) });
     if (!res.ok) return { website_status: `broken (HTTP ${res.status})`, online_booking: "unknown", booking_evidence: "" };
     const html = (await res.text()).slice(0, 600000);
     const hit = BOOKING_PATTERNS.find(re => re.test(html));
     return { website_status: "ok", online_booking: hit ? "yes" : "no", booking_evidence: hit ? (html.match(hit)?.[0] || "").slice(0, 60) : "" };
   } catch (e) {
-    return { website_status: `broken (${e.cause?.code || e.name || "error"})`, online_booking: "unknown", booking_evidence: "" };
+    // DNS says the domain doesn't exist: a real dead site. Anything else may be our network, not theirs.
+    if (/ENOTFOUND/.test(e.cause?.code || "")) return { website_status: "broken (ENOTFOUND)", online_booking: "unknown", booking_evidence: "" };
+    return { website_status: netErr(e), online_booking: "unknown", booking_evidence: "" };
   }
 }
 
@@ -143,9 +164,9 @@ async function pool(items, n, fn) {
 // ---------- scoring ----------
 export function score(b, now = new Date()) {
   const reasons = []; let s = 0;
-  if (b.website_status === "none") { s += WEIGHTS.noWebsite; reasons.push(`no website +${WEIGHTS.noWebsite}`); }
-  else if (/^broken/.test(b.website_status)) { s += WEIGHTS.brokenWebsite; reasons.push(`website ${b.website_status} +${WEIGHTS.brokenWebsite}`); }
-  if (b.online_booking === "no") { s += WEIGHTS.noOnlineBooking; reasons.push(`no online booking +${WEIGHTS.noOnlineBooking}`); }
+  // A dead domain (DNS ENOTFOUND) counts as no website; HTTP errors and network failures score nothing (could be bot walls or our sandbox).
+  if (b.website_status === "none" || b.website_status === "broken (ENOTFOUND)") { s += WEIGHTS.noWebsite; reasons.push(`${b.website_status === "none" ? "no website" : "dead website domain"} +${WEIGHTS.noWebsite}`); }
+  if (b.online_booking === "no" || (b.website_status === "broken (ENOTFOUND)")) { s += WEIGHTS.noOnlineBooking; reasons.push(`no online booking +${WEIGHTS.noOnlineBooking}`); }
   // Review signals: counted only when a source fills them (blank today, pending Nathan's data-source decision).
   if (b.rating !== "" && b.rating != null && Number(b.rating) < LOW_RATING) { s += WEIGHTS.lowRating; reasons.push(`rating ${b.rating} < ${LOW_RATING} +${WEIGHTS.lowRating}`); }
   if (b.last_review_date) {
@@ -155,8 +176,10 @@ export function score(b, now = new Date()) {
   return { distress_score: s, score_reasons: reasons.join("; ") };
 }
 
+// Ties broken by how pitchable a row is: phone + street address first, then phone, then street, then name.
+const pitch = b => (b.phone ? 2 : 0) + (b.street ? 1 : 0);
 export function rank(list) {
-  return [...list].sort((a, b) => b.distress_score - a.distress_score || (a.phone ? 0 : 1) - (b.phone ? 0 : 1) || a.name.localeCompare(b.name))
+  return [...list].sort((a, b) => b.distress_score - a.distress_score || pitch(b) - pitch(a) || a.name.localeCompare(b.name))
     .map((b, i) => ({ rank: i + 1, ...b }));
 }
 
@@ -169,7 +192,7 @@ export const toCsv = rows => [COLUMNS.join(","), ...rows.map(r => COLUMNS.map(c 
 export const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 // ---------- run ----------
-export async function run({ city, region = "", type = "dentist", osmTag = "", out, siteCheck = true, limit = 0,
+export async function run({ city, region = "", type = "dentist", osmTag = "", out, siteCheck = true, limit = 500, logFile,
   fetchImpl = fetch, log = console.log, now = new Date() } = {}) {
   if (!city) throw new Error("--city is required");
   const t0 = Date.now();
@@ -206,14 +229,26 @@ export async function run({ city, region = "", type = "dentist", osmTag = "", ou
     attribution: "Business data (c) OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright)",
     overpassQuery: q, rows: rows.length,
     counts: { noWebsite: count(r => r.website_status === "none"), brokenWebsite: count(r => /^broken/.test(r.website_status)),
+      siteUnchecked: count(r => /^unchecked/.test(r.website_status)), pitchable: count(r => r.phone && r.street),
       noOnlineBooking: count(r => r.online_booking === "no"), bookingUnknown: count(r => r.online_booking === "unknown"),
-      withPhone: count(r => r.phone), withStreetAddress: count(r => r.street), score65plus: count(r => r.distress_score >= 65) },
-    pending: "rating, review_count, last_review_date are blank: OSM has no review data and no review source is approved. Scores count website + booking only (max 65 today, 100 once reviews exist).",
+      withPhone: count(r => r.phone), withStreetAddress: count(r => r.street), topScore: count(r => r.distress_score === (rows[0]?.distress_score ?? -1)) },
+    scale: "task pack: no website +3, no online booking +2, <3.5 stars +2, no review in 90 days +1",
+    pending: "rating, review_count, last_review_date are blank: OSM has no review data and no review source is approved. Scores count website + booking only (max 5 today, 8 once reviews exist).",
     csv: csvPath,
   };
+  const withSite = rows.filter(r => r.website_status !== "none").length;
+  if (siteCheck && withSite && receipt.counts.siteUnchecked / withSite > 0.5)
+    receipt.warning = `${receipt.counts.siteUnchecked}/${withSite} homepage checks failed on network errors: outbound HTTP is probably blocked here. Website/booking columns for those rows are not real results; rerun with open network.`;
   writeFileSync(receiptPath, JSON.stringify(receipt, null, 2) + "\n");
+  // Task pack step (5): count + top 10 to logs/task-02.log (appended, one block per run).
+  const logPath = logFile || join(dirname(outDir), "task-02.log");
+  appendFileSync(logPath, [`[${receipt.generatedAt}] lead-list.mjs ${city}${region ? ", " + region : ""} / ${osmTag || type}: ${rows.length} rows -> ${csvPath}`,
+    ...(receipt.warning ? [`  WARNING: ${receipt.warning}`] : []),
+    ...rows.slice(0, 10).map(r => `  ${r.rank}. [${r.distress_score}] ${r.name} | ${r.phone || "no phone"} | ${r.address || "no address"}`), ""].join("\n"));
+  if (receipt.warning) log(`WARNING: ${receipt.warning}`);
   log(`wrote ${rows.length} rows -> ${csvPath}`);
   log(`receipt -> ${receiptPath}`);
+  log(`log -> ${logPath}`);
   return { rows, receipt, csvPath, receiptPath };
 }
 
@@ -221,10 +256,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   const { values: a } = parseArgs({ options: {
     city: { type: "string" }, region: { type: "string", default: "" }, type: { type: "string", default: "dentist" },
     "osm-tag": { type: "string", default: "" }, out: { type: "string" }, "no-site-check": { type: "boolean", default: false },
-    limit: { type: "string", default: "0" }, help: { type: "boolean", short: "h" } } });
+    limit: { type: "string", default: "500" }, log: { type: "string" }, help: { type: "boolean", short: "h" } } });
   if (a.help || !a.city) { console.log('Usage: node lead-list.mjs --city "Chicago" --region IL --type dentist [--out DIR] [--no-site-check] [--limit N]'); process.exit(a.help ? 0 : 2); }
   try {
     await run({ city: a.city, region: a.region, type: a.type, osmTag: a["osm-tag"], out: a.out ? resolve(a.out) : undefined,
-      siteCheck: !a["no-site-check"], limit: Number(a.limit) });
+      siteCheck: !a["no-site-check"], limit: Number(a.limit), logFile: a.log ? resolve(a.log) : undefined });
   } catch (e) { console.error(`FAILED: ${e.message}`); process.exit(1); }
 }

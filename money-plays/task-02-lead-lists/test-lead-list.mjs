@@ -4,7 +4,7 @@ import { mkdtempSync, readFileSync, existsSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { run, score, toBusiness, dedupe, normaliseUrl, overpassQuery, toCsv, TYPES, checkSite } from "./lead-list.mjs";
+import { run, score, toBusiness, dedupe, normaliseUrl, overpassQuery, toCsv, TYPES, checkSite, robotsBlocksHome } from "./lead-list.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 let pass = 0, fail = 0;
@@ -19,12 +19,20 @@ const ELEMENTS = [
     phone: "312-555-0103", "addr:housenumber": "5", "addr:street": "S Main St" } },
   { type: "node", id: 4, lat: 41.7, lon: -87.7, tags: { amenity: "dentist", name: "Gone Dental", website: "https://gone.example" } },
   { type: "node", id: 5, lat: 41.6, lon: -87.7, tags: { amenity: "dentist" } },                                     // unnamed -> dropped
+  { type: "node", id: 7, lat: 41.5, lon: -87.6, tags: { amenity: "dentist", name: "Walled Dental", website: "https://walled.example", phone: "312-555-0107" } },
+  { type: "node", id: 8, lat: 41.5, lon: -87.6, tags: { amenity: "dentist", name: "Aardvark Dental" } },              // no site, no phone/street
   { type: "node", id: 6, lat: 41.9, lon: -87.65, tags: { healthcare: "dentist", name: "Lakeview Smiles", phone: "312.555.0101" } }, // dup of 1
 ];
 const mockFetch = async (url, opts = {}) => {
   const u = String(url), ok = (body, type = "json") => ({ ok: true, status: 200, json: async () => body, text: async () => body });
   if (u.includes("nominatim")) return ok([{ osm_type: "relation", osm_id: 122604, type: "administrative", addresstype: "city", display_name: "Chicago, Cook County, Illinois, United States" }]);
   if (u.includes("interpreter")) { assert.match(decodeURIComponent(opts.body), /area\(id:3600122604\)/); return ok({ elements: ELEMENTS }); }
+  if (u.endsWith("/robots.txt")) {
+    if (u.includes("walled")) return ok("User-agent: *\nDisallow: /\n");
+    if (u.includes("gone")) throw Object.assign(new Error("fetch failed"), { cause: { code: "ENOTFOUND" } });
+    if (u.includes("blocked")) throw Object.assign(new TypeError("fetch failed"), { cause: { code: "ECONNREFUSED" } });
+    return { ok: false, status: 404, text: async () => "" };
+  }
   if (u.includes("loopdental")) return ok("<html><h1>Loop Dental</h1><p>Call us</p></html>");
   if (u.includes("booked")) return ok('<a href="https://www.zocdoc.com/practice/x">Book online</a>');
   if (u.includes("gone")) throw Object.assign(new Error("fetch failed"), { cause: { code: "ENOTFOUND" } });
@@ -47,22 +55,33 @@ await t("toBusiness uses way center and city/region fallback", () => {
 });
 await t("dedupe drops unnamed and merges same name+phone, keeping richer record", () => {
   const d = dedupe(ELEMENTS.map(e => toBusiness(e, "Dentist", "Chicago", "IL")));
-  assert.equal(d.length, 4);
+  assert.equal(d.length, 6);
   assert.equal(d.find(b => b.name === "Lakeview Smiles").postal, "60657");
 });
-await t("score: no website = 65, site without booking = 25, booked = 0, review signals only when present", () => {
-  assert.equal(score({ website_status: "none", online_booking: "no", rating: "" }).distress_score, 65);
-  assert.equal(score({ website_status: "ok", online_booking: "no", rating: "" }).distress_score, 25);
+await t("score uses the pack scale 3/2/2/1; unchecked or HTTP-error sites score 0", () => {
+  assert.equal(score({ website_status: "none", online_booking: "no", rating: "" }).distress_score, 5);
+  assert.equal(score({ website_status: "ok", online_booking: "no", rating: "" }).distress_score, 2);
   assert.equal(score({ website_status: "ok", online_booking: "yes", rating: "" }).distress_score, 0);
-  assert.equal(score({ website_status: "broken (ENOTFOUND)", online_booking: "unknown", rating: "" }).distress_score, 30);
+  assert.equal(score({ website_status: "broken (ENOTFOUND)", online_booking: "unknown", rating: "" }).distress_score, 5);
+  assert.equal(score({ website_status: "broken (HTTP 403)", online_booking: "unknown", rating: "" }).distress_score, 0);
+  assert.equal(score({ website_status: "unchecked (network: ECONNREFUSED)", online_booking: "unknown", rating: "" }).distress_score, 0);
   const now = new Date("2026-12-05");
-  assert.equal(score({ website_status: "ok", online_booking: "yes", rating: "3.2", last_review_date: "2025-01-01" }, now).distress_score, 35);
+  assert.equal(score({ website_status: "ok", online_booking: "yes", rating: "3.4", last_review_date: "2026-08-01" }, now).distress_score, 3);
+  assert.equal(score({ website_status: "ok", online_booking: "yes", rating: "3.5", last_review_date: "2026-10-01" }, now).distress_score, 0);
+});
+await t("robots.txt parsing: '*' Disallow / blocks; other agents or paths don't", () => {
+  assert.equal(robotsBlocksHome("User-agent: *\nDisallow: /"), true);
+  assert.equal(robotsBlocksHome("User-agent: Googlebot\nDisallow: /\n\nUser-agent: *\nDisallow: /admin"), false);
+  assert.equal(robotsBlocksHome("User-agent: BadBot\nUser-agent: *\nDisallow: /"), true);
+  assert.equal(robotsBlocksHome(""), false);
 });
 await t("checkSite: none / ok-no-booking / booking / broken", async () => {
   assert.equal((await checkSite("")).website_status, "none");
   assert.deepEqual((await checkSite("https://loopdental.example/", { fetchImpl: mockFetch })).online_booking, "no");
   assert.equal((await checkSite("https://booked.example/", { fetchImpl: mockFetch })).online_booking, "yes");
-  assert.match((await checkSite("https://gone.example/", { fetchImpl: mockFetch })).website_status, /^broken \(ENOTFOUND\)/);
+  assert.equal((await checkSite("https://gone.example/", { fetchImpl: mockFetch })).website_status, "broken (ENOTFOUND)");
+  assert.equal((await checkSite("https://walled.example/", { fetchImpl: mockFetch })).website_status, "unchecked (robots.txt)");
+  assert.match((await checkSite("https://blocked.example/", { fetchImpl: mockFetch })).website_status, /^unchecked \(network: ECONNREFUSED\)/);
 });
 await t("toCsv quotes commas and quotes", () => {
   const csv = toCsv([{ name: 'A, "B"', rank: 1 }]);
@@ -71,14 +90,23 @@ await t("toCsv quotes commas and quotes", () => {
 
 const out = mkdtempSync(join(tmpdir(), "t02-"));
 let res;
-await t("run end-to-end (mocked): ranked CSV + receipt, review columns blank, $0", async () => {
-  res = await run({ city: "Chicago", region: "IL", type: "dentist", out, fetchImpl: mockFetch, log: () => {}, now: new Date("2026-12-05T12:00:00Z") });
+await t("run end-to-end (mocked): ranked CSV + receipt + task-02.log, pitchable rows first on ties, $0", async () => {
+  res = await run({ city: "Chicago", region: "IL", type: "dentist", out: join(out, "task-02-lists"), fetchImpl: mockFetch, log: () => {}, now: new Date("2026-12-05T12:00:00Z") });
   assert.ok(res.csvPath.endsWith("chicago-dentist-2026-12-05.csv"));
   assert.deepEqual(res.rows.map(r => [r.name, r.distress_score]),
-    [["Lakeview Smiles", 65], ["Gone Dental", 30], ["Loop Dental", 25], ["Booked Up Dental", 0]]);
+    [["Lakeview Smiles", 5], ["Aardvark Dental", 5], ["Gone Dental", 5], ["Loop Dental", 2], ["Booked Up Dental", 0], ["Walled Dental", 0]]);
+  const logTxt = readFileSync(join(out, "task-02.log"), "utf8");
+  assert.match(logTxt, /6 rows ->/); assert.match(logTxt, /1\. \[5\] Lakeview Smiles/);
   assert.ok(res.rows.every(r => r.rating === "" && r.review_count === "" && r.last_review_date === ""));
   const rc = JSON.parse(readFileSync(res.receiptPath, "utf8"));
-  assert.equal(rc.costUsd, 0); assert.equal(rc.llmCalls, 0); assert.equal(rc.rows, 4); assert.match(rc.attribution, /OpenStreetMap/);
+  assert.equal(rc.costUsd, 0); assert.equal(rc.llmCalls, 0); assert.equal(rc.rows, 6); assert.equal(rc.warning, undefined); assert.match(rc.attribution, /OpenStreetMap/);
+});
+
+await t("receipt warns when most homepage checks hit network errors (sandboxed run)", async () => {
+  const blockedFetch = async (u, o) => /nominatim|interpreter/.test(String(u)) ? mockFetch(u, o) : (() => { throw Object.assign(new TypeError("fetch failed"), { cause: { code: "ECONNREFUSED" } }); })();
+  const r = await run({ city: "Chicago", region: "IL", out: join(out, "b"), fetchImpl: blockedFetch, log: () => {}, logFile: join(out, "b.log") });
+  assert.match(r.receipt.warning, /outbound HTTP is probably blocked/);
+  assert.ok(r.rows.filter(x => x.website).every(x => x.distress_score === 0 && /^unchecked/.test(x.website_status)));
 });
 
 // Contract with TASK-03's mapper (antfarm PR #4). Runs when that file sits beside this folder.
@@ -88,11 +116,12 @@ if (existsSync(mapperPath)) {
     const m = await import(pathToFileURL(mapperPath).href);
     const rows = m.readSource(res.csvPath).map(m.pick);
     const top = rows[0];
-    assert.equal(top.name, "Lakeview Smiles"); assert.equal(top.score, "65"); assert.equal(top.street, "100 W Belmont Ave");
+    assert.equal(top.name, "Lakeview Smiles"); assert.equal(top.score, "5"); assert.equal(top.street, "100 W Belmont Ave");
     assert.equal(top.region, "IL"); assert.equal(top.postal, "60657"); assert.equal(m.phoneE164(top.phone), "+13125550101");
     const mout = mkdtempSync(join(tmpdir(), "t02m-"));
     const r = await m.run([res.csvPath], { out: mout, log: () => {}, noGeocode: true, cachePath: join(mout, ".gc.json") });
     assert.equal(r.built.length, 1); assert.equal(r.built[0].geo, "source");
+    assert.equal(r.skipped.length, 1); assert.match(r.skipped[0].reason, /missing phone/);
     rmSync(mout, { recursive: true, force: true });
   });
 } else console.log("skip TASK-03 mapper contract test (../task-03-prospect-site not present on this branch)");
