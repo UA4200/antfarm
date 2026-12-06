@@ -102,12 +102,17 @@
     try {
       const o = await api(`/api/orders/status?id=${encodeURIComponent(id)}`);
       box.hidden = false; box.textContent = "";
-      const paid = o.status === "paid", atCounter = o.payment === "pickup" && !paid;
+      const paid = o.status === "paid", closed = o.status === "cancelled" || o.status === "failed";
+      const atCounter = o.payment === "pickup" && !paid && !closed;
       const when = o.readyAt ? new Date(o.readyAt).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: cfg.timezone }) : "";
+      if (closed) {
+        box.append(el("h2", {}, "This order was cancelled"), el("p", {}, "You were not charged, and any reward points held for it are back in your balance."), el("p", { class: "muted small" }, `Order ${o.id}`));
+        return box.scrollIntoView();
+      }
       box.append(el("h2", {}, paid || atCounter ? `Thanks, ${o.firstName}. Your order is in.` : "Payment not completed"),
         el("p", {}, paid ? `Ready for pickup around ${when}. Total ${money(o.totalCents)}.`
           : atCounter ? `Ready for pickup around ${when}. Pay ${money(o.totalCents)} at the counter. Reward points are added when you pay.`
-          : "Your card was not charged. Your order is saved if you want to try again."),
+          : "Your card was not charged. Any reward points held for this order are released if checkout expires or staff cancel it."),
         paid && o.pointsEarned ? el("p", { class: "ok" }, `You earned ${o.pointsEarned} reward points.`) : "",
         el("p", { class: "muted small" }, `Order ${o.id}`));
       box.scrollIntoView();

@@ -11,7 +11,9 @@ Create one base with four tables. Field names are case-sensitive. "Text" means s
 | **Members** | phone (Text, primary, E.164), name (Text), points (Number), joinedAt (Text) |
 | **PointsLedger** | id (Text, primary), phone (Text), delta (Number), reason (Text), ref (Text), at (Text) |
 
-The app sends `typecast: true`, so a single-select `status` also works.
+The app sends `typecast: true`, so a single-select `status` also works. Order status is one of `pending_payment`, `paid`, `cancelled`, `failed`.
+
+`PointsLedger.id` is the idempotency key: entries are written with fixed ids per order (`pt_<order>_hold`, `pt_<order>_release`, `pt_<order>_earn`) and never written twice. `Members.points` is a cached total, rewritten from the ledger after every change, so a failed write is repaired by the next one.
 
 ## Connect (Nathan or the client does this, never the agent)
 1. Create a personal access token in the Airtable account that owns the base, scoped to `data.records:read` and `data.records:write` on **that base only**.

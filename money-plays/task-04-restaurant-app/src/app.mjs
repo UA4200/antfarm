@@ -4,7 +4,7 @@ import { join, dirname, extname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { timingSafeEqual } from "node:crypto";
 import { priceOrder, validateCustomer, normPhone, pointsEarned, availability, checkBooking, localNow, UserError, fmt } from "./domain.mjs";
-import { mutex } from "./store.mjs";
+import { mutex, newId } from "./store.mjs";
 import { verifyStripeSignature } from "./payments.mjs";
 
 const pub = join(dirname(fileURLToPath(import.meta.url)), "..", "public");
@@ -81,20 +81,38 @@ export function createApp(cfg, { store, payments, baseUrl, adminPassword = proce
     return x.length === y.length && timingSafeEqual(x, y);
   };
 
-  // Settle a paid order exactly once: mark paid, spend reward points, award earned points.
-  // `proof` is how we know it's paid: "checkout" (ask the payment provider), or "webhook"/"staff" (already verified).
+  // Reward points: an order that redeems a reward holds the points when it is created (ledger entry
+  // pt_<order>_hold), so two orders can't spend the same points. Paying keeps the hold as the spend;
+  // cancelling or failing releases it (pt_<order>_release). Earned points are pt_<order>_earn. Fixed
+  // ids make every step idempotent: replays and retries after a failure never move points twice.
+  const holdEntry = o => ({ id: `pt_${o.id}_hold`, phone: o.customer.phone, name: o.customer.name, delta: -o.reward.points, reason: `redeem ${o.reward.id}`, ref: o.id });
+  const releaseEntry = o => ({ id: `pt_${o.id}_release`, requires: `pt_${o.id}_hold`, phone: o.customer.phone, name: o.customer.name, delta: o.reward.points, reason: `release ${o.reward.id}`, ref: o.id });
+
+  // Settle a paid order exactly once, as one store transition: status, hold (if not already written)
+  // and earned points together. `proof` is how we know it's paid: "checkout" (ask the payment
+  // provider), "webhook" (signature already verified) or "staff" (pay-at-pickup orders only).
   const settle = (orderId, sessionId, proof = "checkout") => lock(async () => {
     const o = await store.getOrder(orderId);
     if (!o) throw new UserError("Order not found.", 404);
+    if (proof === "staff" && o.payment !== "pickup") throw new UserError("Staff can only mark pay-at-pickup orders paid. Card orders are paid through checkout.", 409);
     if (o.status !== "pending_payment") return o;
     if (proof === "checkout" && (!sessionId || o.sessionId !== sessionId || !(await payments.isPaid(sessionId, o)))) return o;
     if (proof === "webhook" && o.sessionId !== sessionId) return o;
-    const phone = o.customer.phone;
-    if (o.reward) await store.addPoints(phone, o.customer.name, -o.reward.points, `redeem ${o.reward.id}`, o.id);
     const earned = pointsEarned(cfg, o);
-    if (earned > 0) await store.addPoints(phone, o.customer.name, earned, "order", o.id);
+    const entries = [
+      ...(o.reward ? [holdEntry(o)] : []),
+      ...(earned > 0 ? [{ id: `pt_${o.id}_earn`, phone: o.customer.phone, name: o.customer.name, delta: earned, reason: "order", ref: o.id }] : []),
+    ];
     const ready = o.readyAt || new Date(now().getTime() + (cfg.ordering.prepMinutes || 20) * 60_000).toISOString();
-    return store.updateOrder(o.id, { status: "paid", paidVia: proof, pointsEarned: earned, readyAt: ready });
+    return store.transition(o.id, "pending_payment", { status: "paid", paidVia: proof, pointsEarned: earned, readyAt: ready }, entries);
+  });
+
+  // Cancel an unpaid order and give back any held reward points. Idempotent.
+  const cancel = (orderId, status = "cancelled", sessionId = null) => lock(async () => {
+    const o = await store.getOrder(orderId);
+    if (!o) throw new UserError("Order not found.", 404);
+    if (o.status !== "pending_payment" || (sessionId && o.sessionId !== sessionId)) return o;
+    return store.transition(o.id, "pending_payment", { status }, o.reward ? [releaseEntry(o)] : []);
   });
 
   const routes = {
@@ -125,12 +143,23 @@ export function createApp(cfg, { store, payments, baseUrl, adminPassword = proce
     "POST /api/orders": async req => {
       const body = await readBody(req);
       const customer = validateCustomer(body.customer);
-      const member = body.rewardId ? await store.getMember(customer.phone) : null;
-      const priced = priceOrder(cfg, body.lines, { rewardId: body.rewardId, points: member?.points || 0 });
-      // Pay-at-pickup orders go to the kitchen now; card orders once paid.
-      const readyAt = payments.kind === "pickup" ? new Date(now().getTime() + (cfg.ordering.prepMinutes || 20) * 60_000).toISOString() : undefined;
-      const o = await store.createOrder({ status: "pending_payment", mode: "pickup", payment: payments.kind, customer, ...priced, ...(readyAt ? { readyAt } : {}) });
-      const { sessionId, url } = await payments.createCheckout(o, baseUrl);
+      // Price and hold reward points under the lock, so two orders can't redeem the same points.
+      let draftId;
+      const o = await lock(async () => {
+        const member = body.rewardId ? await store.getMember(customer.phone) : null;
+        const priced = priceOrder(cfg, body.lines, { rewardId: body.rewardId, points: member?.points || 0 });
+        // Pay-at-pickup orders go to the kitchen now; card orders once paid.
+        const readyAt = payments.kind === "pickup" ? new Date(now().getTime() + (cfg.ordering.prepMinutes || 20) * 60_000).toISOString() : undefined;
+        const draft = { id: (draftId = newId("ord")), status: "pending_payment", mode: "pickup", payment: payments.kind, customer, ...priced, ...(readyAt ? { readyAt } : {}) };
+        return store.createOrder(draft, draft.reward ? [holdEntry(draft)] : []);
+      }).catch(async e => {
+        // A store write failed part-way (possible with Airtable): if the order was saved, fail it and release any hold.
+        if (draftId && e.status !== 409) await cancel(draftId, "failed").catch(() => {});
+        throw e;
+      });
+      let sessionId, url;
+      try { ({ sessionId, url } = await payments.createCheckout(o, baseUrl)); }
+      catch (e) { await cancel(o.id, "failed"); throw e; } // checkout never opened: release the held points
       if (sessionId) await store.updateOrder(o.id, { sessionId });
       return [201, { orderId: o.id, totalCents: o.totalCents, checkoutUrl: url, paymentsMode: payments.kind }];
     },
@@ -192,6 +221,11 @@ export function createApp(cfg, { store, payments, baseUrl, adminPassword = proce
         const o = await store.getOrder(s.client_reference_id || s.metadata?.order_id || "");
         if (o && s.amount_total === o.totalCents) await settle(o.id, s.id, "webhook");
       }
+      // An abandoned Stripe checkout expires (24h by default): cancel the order and release held points.
+      if (ev.type === "checkout.session.expired" && s?.livemode === false) {
+        const o = await store.getOrder(s.client_reference_id || s.metadata?.order_id || "");
+        if (o) await cancel(o.id, "cancelled", s.id);
+      }
       return { received: true };
     },
 
@@ -200,6 +234,13 @@ export function createApp(cfg, { store, payments, baseUrl, adminPassword = proce
       if (!adminOk(req)) { res.writeHead(adminPassword ? 401 : 404, adminPassword ? { "WWW-Authenticate": 'Basic realm="staff"' } : {}); return res.end(); }
       const o = await settle(url.searchParams.get("id") || "", null, "staff");
       return { id: o.id, status: o.status, pointsEarned: o.pointsEarned || 0 };
+    },
+
+    // Staff cancel an unpaid order (no-show, or a card order the guest abandoned). Releases held points.
+    "POST /api/admin/orders/cancel": async (req, url, res) => {
+      if (!adminOk(req)) { res.writeHead(adminPassword ? 401 : 404, adminPassword ? { "WWW-Authenticate": 'Basic realm="staff"' } : {}); return res.end(); }
+      const o = await cancel(url.searchParams.get("id") || "");
+      return { id: o.id, status: o.status };
     },
 
     "GET /api/admin/day": async (req, url, res) => {

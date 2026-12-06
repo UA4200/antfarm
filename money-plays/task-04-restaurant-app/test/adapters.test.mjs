@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { assertTestKey, stripePayments, makePayments, verifyStripeSignature } from "../src/payments.mjs";
 import { createHmac } from "node:crypto";
 import { airtableStore, makeStore } from "../src/store.mjs";
+import { fakeAirtable } from "./fake-airtable.mjs";
 
 const saved = { ...process.env };
 afterEach(() => { for (const k of ["STRIPE_SECRET_KEY", "AIRTABLE_TOKEN", "AIRTABLE_BASE_ID", "PAYMENTS", "STORE"]) { if (saved[k] === undefined) delete process.env[k]; else process.env[k] = saved[k]; } });
@@ -69,23 +70,19 @@ test("Airtable store: needs env, builds filter formulas, keeps points from going
   assert.throws(() => airtableStore(), /AIRTABLE_TOKEN/);
   process.env.AIRTABLE_TOKEN = "fake-token-for-tests";
   assert.throws(() => airtableStore({ baseId: "nope" }), /AIRTABLE_BASE_ID/);
-  const calls = [];
-  const fetchImpl = async (url, init) => {
-    calls.push({ url: decodeURIComponent(url), init });
-    if (url.includes("Members?filterByFormula")) return new Response(JSON.stringify({ records: [{ id: "rec1", fields: { phone: "+15550100199", points: 30 } }] }));
-    return new Response(JSON.stringify({ records: [{ id: "rec2", fields: JSON.parse(init.body || "{}").records?.[0]?.fields || {} }] }));
-  };
-  const s = airtableStore({ baseId: "appABCDEFGHIJKLMN", fetchImpl });
+  const at = fakeAirtable();
+  const s = airtableStore({ baseId: "appABCDEFGHIJKLMN", fetchImpl: at.fetchImpl });
+  await s.addPoints("+15550100199", "Ann", 30, "signup bonus", null, "pt_signup_ann");
   assert.equal((await s.getMember("+15550100199")).points, 30);
-  assert.ok(calls[0].url.includes("{phone}='+15550100199'"));
-  assert.equal(calls[0].init.headers.Authorization, "Bearer fake-token-for-tests");
+  assert.ok(at.calls.some(c => c.url.includes("{phone}='+15550100199'")));
+  assert.equal(at.calls[0].init.headers.Authorization, "Bearer fake-token-for-tests");
   await assert.rejects(s.addPoints("+15550100199", "Ann", -100, "redeem", "ord"), /Not enough points/);
-  await s.addPoints("+15550100199", "Ann", 10, "order", "ord");
-  const patch = calls.find(c => c.init.method === "PATCH");
-  assert.equal(JSON.parse(patch.init.body).records[0].fields.points, 40);
-  assert.ok(calls.some(c => c.url.includes("/PointsLedger") && c.init.method === "POST"));
+  await s.addPoints("+15550100199", "Ann", 10, "order", "ord", "pt_ord_earn");
+  await s.addPoints("+15550100199", "Ann", 10, "order", "ord", "pt_ord_earn"); // same key: ignored
+  assert.equal((await s.getMember("+15550100199")).points, 40);
+  assert.equal(at.tables.PointsLedger.length, 2);
   await s.getOrder("x' OR 1=1 OR '");
-  assert.ok(calls.at(-1).url.includes("{id}='x\\' OR 1=1 OR \\''"), "quotes are escaped in formulas");
+  assert.ok(at.calls.at(-1).url.includes("{id}='x\\' OR 1=1 OR \\''"), "quotes are escaped in formulas");
 });
 
 test("Stripe: a loyalty discount goes on as a one-off coupon, items and tax stay itemised", async () => {
