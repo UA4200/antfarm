@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{NAME}}: order pickup, book a table, earn rewards</title>
+<meta name="description" content="{{TAGLINE}} Order pickup online, book a table, and earn rewards at {{NAME}}.">
+{{ROBOTS}}
+<link rel="stylesheet" href="/brand.css">
+<link rel="stylesheet" href="/styles.css">
+{{JSONLD}}
+<script src="/app.js" defer></script>
+</head>
+<body>
+{{DEMO}}
+<header class="top">
+  <a class="brand" href="#">{{NAME}}</a>
+  <nav><a href="#order">Order</a><a href="#book">Book</a><a href="#rewards">Rewards</a></nav>
+  <a class="btn small" id="call-top" href="#">Call</a>
+</header>
+
+<section class="hero">
+  <h1>{{NAME}}</h1>
+  <p>{{TAGLINE}}</p>
+  <div class="cta"><a class="btn" href="#order">Order pickup</a><a class="btn ghost" href="#book">Book a table</a></div>
+  <p class="backend-note" id="backend-note"></p>
+</section>
+
+<section id="status" class="panel" hidden></section>
+
+<main class="layout">
+  <section id="order" aria-labelledby="menu-h">
+    <h2 id="menu-h">Menu</h2>
+    <div id="menu"><p class="muted">Loading menu…</p></div>
+  </section>
+
+  <aside id="cart" class="panel" aria-labelledby="cart-h">
+    <h2 id="cart-h">Your order</h2>
+    <ul id="cart-lines"><li class="muted">Nothing yet. Tap Add on a dish.</li></ul>
+    <div id="cart-reward"></div>
+    <dl id="cart-totals"></dl>
+    <form id="checkout" hidden>
+      <label>Name <input name="name" autocomplete="name" required maxlength="80"></label>
+      <label>Mobile <input name="phone" type="tel" autocomplete="tel" required placeholder="(555) 010-0142"></label>
+      <label>Email (optional) <input name="email" type="email" autocomplete="email"></label>
+      <p class="muted small">Pickup in about <span id="prep"></span> minutes. You earn points on every order.</p>
+      <button class="btn wide" type="submit">Pay and place order</button>
+      <p class="err" role="alert"></p>
+    </form>
+  </aside>
+</main>
+
+<section id="book" class="panel" aria-labelledby="book-h">
+  <h2 id="book-h">Book a table</h2>
+  <form id="booking">
+    <div class="row">
+      <label>Date <input name="date" type="date" required></label>
+      <label>Guests <select name="partySize" required></select></label>
+    </div>
+    <fieldset><legend>Time</legend><div id="slots" class="slots"><p class="muted small">Pick a date to see open times.</p></div></fieldset>
+    <div class="row">
+      <label>Name <input name="name" autocomplete="name" required maxlength="80"></label>
+      <label>Mobile <input name="phone" type="tel" autocomplete="tel" required></label>
+    </div>
+    <label>Email (optional) <input name="email" type="email" autocomplete="email"></label>
+    <label>Notes (optional) <input name="notes" maxlength="300" placeholder="Birthday, high chair, allergies"></label>
+    <button class="btn" type="submit">Confirm booking</button>
+    <p class="err" role="alert"></p>
+    <p class="ok" role="status"></p>
+  </form>
+</section>
+
+<section id="rewards" class="panel" aria-labelledby="rewards-h">
+  <h2 id="rewards-h">Rewards</h2>
+  <p id="rewards-intro" class="muted"></p>
+  <ul id="reward-list" class="rewards"></ul>
+  <form id="loyalty" class="row">
+    <label>Mobile <input name="phone" type="tel" autocomplete="tel" required></label>
+    <label>Name (to join) <input name="name" autocomplete="name" maxlength="80"></label>
+    <div class="row-btns"><button class="btn ghost" name="action" value="check" type="submit">Check my points</button><button class="btn" name="action" value="join" type="submit">Join</button></div>
+  </form>
+  <p class="ok" id="loyalty-out" role="status"></p>
+  <p class="err" id="loyalty-err" role="alert"></p>
+</section>
+
+<footer>
+  <p><strong>{{NAME}}</strong> · <span id="addr"></span> · <a id="call-foot" href="#"></a></p>
+</footer>
+<a class="callbar" id="callbar" href="#">Call {{NAME}}</a>
+<a class="callbar cartbar" id="cartbar" href="#cart" hidden></a>
+</body>
+</html>

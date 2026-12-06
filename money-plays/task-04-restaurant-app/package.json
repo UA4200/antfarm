@@ -1,0 +1,13 @@
+{
+  "name": "task-04-restaurant-app",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Restaurant ordering, booking and loyalty template. Zero dependencies, $0 by default (local store, pay at pickup).",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node server.mjs",
+    "demo": "node server.mjs --port 8094 --data ./logs/task-04-build/data/store.json",
+    "test": "node --test \"test/*.test.mjs\""
+  }
+}
