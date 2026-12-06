@@ -27,11 +27,31 @@ On the Mac mini's Remote Control sandbox, prefix with `NODE_USE_ENV_PROXY=1` so 
 
 `rating`, `review_count` and `last_review_date` stay empty because OSM has no review data and no review source has been approved, so scores top out at 5 today. Ties are ranked with pitchable rows first (phone plus street address). `score_reasons` explains each row.
 
-Homepage checks read `robots.txt` first and skip sites that disallow `/`. HTTP errors (often bot walls) and network failures score 0 and are labelled `broken (HTTP n)` or `unchecked (...)`; they are never guessed. If more than half the checks fail on network errors, the receipt and the log carry a WARNING that the run's network was blocked.
+### Homepage checks
+- **Approved destinations only.** The URL must be public http(s). Loopback, private, link-local, CGNAT and metadata addresses are refused, and so are `.local`, `.internal` and `.lan` names and any name that resolves to one of those addresses. Redirects are followed by hand, at most 5 hops, and every hop is checked against the same rule.
+- **robots.txt is read first.** A site that disallows `/` for `*` is skipped.
+- **Budget.** `--max-site-checks N` (default 300) is separate from `--limit`. The most pitchable sites, those with a phone and a street address, are checked first. Sites over the budget read `unchecked (over site-check budget N)`.
+- **Failures are never guessed.** HTTP errors (often bot walls), network failures, robots skips, blocked destinations and over-budget sites all score 0 and are labelled. A dead domain (DNS ENOTFOUND) counts as no website.
+- **Receipt `siteChecks`** counts every outcome separately: attempted, ok, robotsSkipped, networkFailed, httpError, deadDomain, destinationBlocked, overBudget and off. The network-block WARNING compares network failures against fetch attempts, not against final rows, and robots skips are not counted as failures.
+- **Receipt `signals`** marks rating, review count and last review date as "not observed".
 
 Each run appends its count and top 10 to `logs/task-02.log` (pack step 5). The default `--limit` is 500, the pack's cap.
 
 Known limits: OSM coverage of small businesses is incomplete, and a missing `website` tag can mean the website was never added to OSM, not that the business has none. Check the top rows by hand before outreach. Booking detection is a keyword and widget fingerprint check on the homepage only.
 
 ## Test
-`node test-lead-list.mjs`. It runs offline with mocked fetch and has 10 checks, plus an 11th contract check against `map-prospects.mjs` when `../task-03-prospect-site/` is present.
+`node test-lead-list.mjs` runs offline, with fetch and DNS both mocked. It has **12 checks** that always run:
+1. URL normalisation
+2. Overpass query shape
+3. OSM element to row
+4. Dedupe
+5. Pack score scale
+6. robots.txt parsing
+7. Site check outcomes
+8. Approved destinations and redirect blocking
+9. CSV quoting
+10. End-to-end run: CSV, receipt with `siteChecks` and `signals`, and task-02.log
+11. Network-block warning
+12. Site-check budget
+
+The optional **13th check** is the contract with TASK-03's `map-prospects.mjs`. It runs only when `../task-03-prospect-site/map-prospects.mjs` is present, for example copied from antfarm#4.

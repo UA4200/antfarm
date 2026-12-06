@@ -7,6 +7,7 @@
 //   --out           output folder (default ~/workspace/money-plays/logs/task-02-lists)
 //   --no-site-check skip the one-GET homepage check (online booking then stays "unknown" for businesses with a site)
 //   --limit N       keep the top N rows (default 500, the pack's cap; 0 = all)
+//   --max-site-checks N  homepage-check budget, separate from --limit (default 300; most pitchable sites first)
 //   --log FILE      run log (default <out>/../task-02.log; pack step 5: count + top 10, appended)
 // Output: <out>/<city>-<type>-<YYYY-MM-DD>.csv and a matching .receipt.json. Homepage checks read robots.txt first.
 // Columns are what TASK-03's map-prospects.mjs reads (name, street, city, region, postal, phone, website, lat, lng,
@@ -134,24 +135,65 @@ export function robotsBlocksHome(txt) {
   return blocked;
 }
 
-const netErr = e => `unchecked (network: ${e.cause?.code || e.name || "error"})`;
-export async function checkSite(url, { fetchImpl = fetch, timeoutMs = 12000 } = {}) {
-  if (!url) return { website_status: "none", online_booking: "no", booking_evidence: "" };
+const netErr = e => `unchecked (network: ${e.cause?.code || e.code || e.name || "error"})`;
+const res_ = (website_status, check, online_booking = "unknown", booking_evidence = "") => ({ website_status, online_booking, booking_evidence, _check: check });
+
+// Approved destinations: public http(s) hosts only. Blocks loopback, private, link-local, CGNAT and metadata ranges,
+// .local/.internal/.localhost names, and anything that resolves to them (checked again on every redirect hop).
+export function isPrivateIp(ip) {
+  ip = String(ip).toLowerCase().replace(/^\[|\]$/g, "");
+  const m = ip.replace(/^::ffff:/, "").match(/^(\d+)\.(\d+)\.(\d+)\.(\d+)$/);
+  if (m) {
+    const [a, b] = [Number(m[1]), Number(m[2])];
+    return a === 0 || a === 10 || a === 127 || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) ||
+      (a === 192 && b === 168) || (a === 100 && b >= 64 && b <= 127) || a >= 224;
+  }
+  return ip === "::" || ip === "::1" || /^f[cd]/.test(ip) || /^fe[89ab]/.test(ip);
+}
+export async function destinationProblem(url, lookup) {
+  let u; try { u = new URL(url); } catch { return "bad url"; }
+  if (!/^https?:$/.test(u.protocol)) return `scheme ${u.protocol}`;
+  if (u.username || u.password) return "credentials in url";
+  const host = u.hostname.replace(/^\[|\]$/g, "");
+  if (/(^|\.)(localhost|local|internal|lan|home\.arpa)$/i.test(host) || !host.includes(".") && !host.includes(":")) return `non-public host ${host}`;
+  if (/^[\d.]+$/.test(host) || host.includes(":")) return isPrivateIp(host) ? `private address ${host}` : "";
+  const addrs = await lookup(host);                       // throws ENOTFOUND for dead domains
+  const bad = addrs.find(a => isPrivateIp(a.address ?? a));
+  return bad ? `resolves to private address` : "";
+}
+const dnsLookup = async host => (await import("node:dns")).promises.lookup(host, { all: true });
+
+export async function checkSite(url, { fetchImpl = fetch, lookup = dnsLookup, timeoutMs = 12000, maxRedirects = 5 } = {}) {
+  if (!url) return res_("none", "none", "no");
   const headers = { "user-agent": UA, accept: "text/html" };
   try {
-    const r = await fetchImpl(new URL("/robots.txt", url).href, { headers, signal: AbortSignal.timeout(timeoutMs) });
-    if (r.ok && robotsBlocksHome(await r.text())) return { website_status: "unchecked (robots.txt)", online_booking: "unknown", booking_evidence: "" };
-  } catch (e) { if (!e.cause?.code || !/ENOTFOUND|EAI_AGAIN/.test(e.cause.code)) return { website_status: netErr(e), online_booking: "unknown", booking_evidence: "" }; }
+    const bad = await destinationProblem(url, lookup);
+    if (bad) return res_(`unchecked (destination: ${bad})`, "redirect");
+  } catch (e) {
+    if (/ENOTFOUND/.test(e.code || e.cause?.code || "")) return res_("broken (ENOTFOUND)", "dead");
+    return res_(netErr(e), "network");
+  }
   try {
-    const res = await fetchImpl(url, { redirect: "follow", headers, signal: AbortSignal.timeout(timeoutMs) });
-    if (!res.ok) return { website_status: `broken (HTTP ${res.status})`, online_booking: "unknown", booking_evidence: "" };
+    const r = await fetchImpl(new URL("/robots.txt", url).href, { headers, redirect: "manual", signal: AbortSignal.timeout(timeoutMs) });
+    if (r.ok && robotsBlocksHome(await r.text())) return res_("unchecked (robots.txt)", "robots");
+  } catch (e) { return res_(netErr(e), "network"); }
+  try {
+    let cur = url, res;
+    for (let hop = 0; ; hop++) {
+      res = await fetchImpl(cur, { redirect: "manual", headers, signal: AbortSignal.timeout(timeoutMs) });
+      if (res.status < 300 || res.status > 399 || !res.headers?.get?.("location")) break;
+      if (hop >= maxRedirects) return res_(`unchecked (destination: over ${maxRedirects} redirects)`, "redirect");
+      cur = new URL(res.headers.get("location"), cur).href;
+      const bad = await destinationProblem(cur, lookup);
+      if (bad) return res_(`unchecked (destination: redirect to ${bad})`, "redirect");
+    }
+    if (!res.ok) return res_(`broken (HTTP ${res.status})`, "http");
     const html = (await res.text()).slice(0, 600000);
     const hit = BOOKING_PATTERNS.find(re => re.test(html));
-    return { website_status: "ok", online_booking: hit ? "yes" : "no", booking_evidence: hit ? (html.match(hit)?.[0] || "").slice(0, 60) : "" };
+    return res_("ok", "ok", hit ? "yes" : "no", hit ? (html.match(hit)?.[0] || "").slice(0, 60) : "");
   } catch (e) {
-    // DNS says the domain doesn't exist: a real dead site. Anything else may be our network, not theirs.
-    if (/ENOTFOUND/.test(e.cause?.code || "")) return { website_status: "broken (ENOTFOUND)", online_booking: "unknown", booking_evidence: "" };
-    return { website_status: netErr(e), online_booking: "unknown", booking_evidence: "" };
+    if (/ENOTFOUND/.test(e.code || e.cause?.code || "")) return res_("broken (ENOTFOUND)", "dead");
+    return res_(netErr(e), "network");
   }
 }
 
@@ -193,7 +235,7 @@ export const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-
 
 // ---------- run ----------
 export async function run({ city, region = "", type = "dentist", osmTag = "", out, siteCheck = true, limit = 500, logFile,
-  fetchImpl = fetch, log = console.log, now = new Date() } = {}) {
+  maxSiteChecks = 300, fetchImpl = fetch, lookup, log = console.log, now = new Date() } = {}) {
   if (!city) throw new Error("--city is required");
   const t0 = Date.now();
   const def = osmTag ? { label: osmTag, selectors: [`["${osmTag.split("=")[0]}"="${osmTag.split("=")[1]}"]`] } : TYPES[type];
@@ -206,10 +248,22 @@ export async function run({ city, region = "", type = "dentist", osmTag = "", ou
   const unnamed = raw.filter(b => !b.name).length;
   let list = dedupe(raw);
   log(`overpass: ${json.elements?.length || 0} elements, ${unnamed} unnamed dropped, ${list.length} unique businesses`);
-  const checks = await pool(list, siteCheck ? 4 : 1, b => siteCheck || !b.website ? checkSite(b.website, { fetchImpl })
-    : Promise.resolve({ website_status: "not checked", online_booking: "unknown", booking_evidence: "" }));
+  // Site checks have their own budget, separate from the row limit. Most pitchable sites (phone + street) go first.
+  const withSite = list.map((b, i) => ({ b, i })).filter(x => x.b.website)
+    .sort((x, y) => pitch(y.b) - pitch(x.b) || x.b.name.localeCompare(y.b.name));
+  const budgeted = new Set(withSite.slice(0, siteCheck ? Math.max(0, maxSiteChecks) : 0).map(x => x.i));
+  const checks = await pool(list, 4, (b, i) => !b.website ? checkSite("")
+    : !siteCheck ? Promise.resolve(res_("unchecked (site check off)", "off"))
+    : !budgeted.has(i) ? Promise.resolve(res_(`unchecked (over site-check budget ${maxSiteChecks})`, "budget"))
+    : checkSite(b.website, { fetchImpl, ...(lookup ? { lookup } : {}) }));
+  const tally = k => checks.filter(c => c._check === k).length;
+  const siteChecks = { withWebsite: withSite.length, budget: siteCheck ? maxSiteChecks : 0,
+    attempted: checks.filter(c => !["none", "off", "budget"].includes(c._check)).length,
+    ok: tally("ok"), robotsSkipped: tally("robots"), networkFailed: tally("network"), httpError: tally("http"),
+    deadDomain: tally("dead"), destinationBlocked: tally("redirect"), overBudget: tally("budget"), off: tally("off") };
+  const fetched = siteChecks.attempted - siteChecks.robotsSkipped - siteChecks.destinationBlocked;
   list = list.map((b, i) => {
-    const c = checks[i];
+    const { _check, ...c } = checks[i];
     if (c.online_booking !== "yes" && b._osmBooking) Object.assign(c, { online_booking: "yes", booking_evidence: `OSM tag: ${b._osmBooking}`.slice(0, 60) });
     const row = { ...b, ...c, rating: "", review_count: "", last_review_date: "" };
     delete row._osmBooking;
@@ -225,9 +279,11 @@ export async function run({ city, region = "", type = "dentist", osmTag = "", ou
   const count = f => rows.filter(f).length;
   const receipt = {
     task: "TASK-02", city, region, type: osmTag || type, generatedAt: now.toISOString(), durationSec: Math.round((Date.now() - t0) / 1000),
-    costUsd: 0, llmCalls: 0, sources: { area: "nominatim.openstreetmap.org", businesses: endpoint, siteCheck: siteCheck ? "one GET per homepage" : "off" },
+    costUsd: 0, llmCalls: 0, sources: { area: "nominatim.openstreetmap.org", businesses: endpoint, siteCheck: siteCheck ? "robots.txt + one homepage GET, public destinations only" : "off" },
     attribution: "Business data (c) OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright)",
-    overpassQuery: q, rows: rows.length,
+    overpassQuery: q, rows: rows.length, siteChecks,
+    signals: { website: "observed (OSM tags + homepage check)", onlineBooking: siteCheck ? "observed where the homepage was fetched; 'unknown' otherwise" : "not observed (site check off)",
+      rating: "not observed", reviewCount: "not observed", lastReviewDate: "not observed" },
     counts: { noWebsite: count(r => r.website_status === "none"), brokenWebsite: count(r => /^broken/.test(r.website_status)),
       siteUnchecked: count(r => /^unchecked/.test(r.website_status)), pitchable: count(r => r.phone && r.street),
       noOnlineBooking: count(r => r.online_booking === "no"), bookingUnknown: count(r => r.online_booking === "unknown"),
@@ -236,9 +292,9 @@ export async function run({ city, region = "", type = "dentist", osmTag = "", ou
     pending: "rating, review_count, last_review_date are blank: OSM has no review data and no review source is approved. Scores count website + booking only (max 5 today, 8 once reviews exist).",
     csv: csvPath,
   };
-  const withSite = rows.filter(r => r.website_status !== "none").length;
-  if (siteCheck && withSite && receipt.counts.siteUnchecked / withSite > 0.5)
-    receipt.warning = `${receipt.counts.siteUnchecked}/${withSite} homepage checks failed on network errors: outbound HTTP is probably blocked here. Website/booking columns for those rows are not real results; rerun with open network.`;
+  // Warning is based on check attempts (not final rows), and robots/destination skips are not counted as failures.
+  if (siteCheck && fetched > 0 && siteChecks.networkFailed / fetched > 0.5)
+    receipt.warning = `${siteChecks.networkFailed}/${fetched} homepage fetch attempts failed on network errors: outbound HTTP is probably blocked here. Website/booking columns for those rows are not real results; rerun with open network.`;
   writeFileSync(receiptPath, JSON.stringify(receipt, null, 2) + "\n");
   // Task pack step (5): count + top 10 to logs/task-02.log (appended, one block per run).
   const logPath = logFile || join(dirname(outDir), "task-02.log");
@@ -255,11 +311,11 @@ export async function run({ city, region = "", type = "dentist", osmTag = "", ou
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   const { values: a } = parseArgs({ options: {
     city: { type: "string" }, region: { type: "string", default: "" }, type: { type: "string", default: "dentist" },
-    "osm-tag": { type: "string", default: "" }, out: { type: "string" }, "no-site-check": { type: "boolean", default: false },
+    "osm-tag": { type: "string", default: "" }, "max-site-checks": { type: "string", default: "300" }, out: { type: "string" }, "no-site-check": { type: "boolean", default: false },
     limit: { type: "string", default: "500" }, log: { type: "string" }, help: { type: "boolean", short: "h" } } });
   if (a.help || !a.city) { console.log('Usage: node lead-list.mjs --city "Chicago" --region IL --type dentist [--out DIR] [--no-site-check] [--limit N]'); process.exit(a.help ? 0 : 2); }
   try {
     await run({ city: a.city, region: a.region, type: a.type, osmTag: a["osm-tag"], out: a.out ? resolve(a.out) : undefined,
-      siteCheck: !a["no-site-check"], limit: Number(a.limit), logFile: a.log ? resolve(a.log) : undefined });
+      siteCheck: !a["no-site-check"], limit: Number(a.limit), maxSiteChecks: Number(a["max-site-checks"]), logFile: a.log ? resolve(a.log) : undefined });
   } catch (e) { console.error(`FAILED: ${e.message}`); process.exit(1); }
 }

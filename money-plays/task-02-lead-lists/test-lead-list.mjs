@@ -4,7 +4,7 @@ import { mkdtempSync, readFileSync, existsSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { run, score, toBusiness, dedupe, normaliseUrl, overpassQuery, toCsv, TYPES, checkSite, robotsBlocksHome } from "./lead-list.mjs";
+import { run, score, toBusiness, dedupe, normaliseUrl, overpassQuery, toCsv, TYPES, checkSite, robotsBlocksHome, isPrivateIp, destinationProblem } from "./lead-list.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 let pass = 0, fail = 0;
@@ -23,19 +23,29 @@ const ELEMENTS = [
   { type: "node", id: 8, lat: 41.5, lon: -87.6, tags: { amenity: "dentist", name: "Aardvark Dental" } },              // no site, no phone/street
   { type: "node", id: 6, lat: 41.9, lon: -87.65, tags: { healthcare: "dentist", name: "Lakeview Smiles", phone: "312.555.0101" } }, // dup of 1
 ];
+const mockLookup = async host => {
+  if (host.startsWith("gone.")) throw Object.assign(new Error("getaddrinfo ENOTFOUND"), { code: "ENOTFOUND" });
+  if (host.startsWith("intranet.")) return [{ address: "10.0.0.5", family: 4 }];
+  return [{ address: "93.184.216.34", family: 4 }];
+};
+const noHeaders = { get: () => null };
 const mockFetch = async (url, opts = {}) => {
-  const u = String(url), ok = (body, type = "json") => ({ ok: true, status: 200, json: async () => body, text: async () => body });
+  const u = String(url), ok = (body, type = "json") => ({ ok: true, status: 200, headers: noHeaders, json: async () => body, text: async () => body });
+  const redirect = loc => ({ ok: false, status: 302, headers: { get: k => (k === "location" ? loc : null) }, text: async () => "" });
   if (u.includes("nominatim")) return ok([{ osm_type: "relation", osm_id: 122604, type: "administrative", addresstype: "city", display_name: "Chicago, Cook County, Illinois, United States" }]);
   if (u.includes("interpreter")) { assert.match(decodeURIComponent(opts.body), /area\(id:3600122604\)/); return ok({ elements: ELEMENTS }); }
   if (u.endsWith("/robots.txt")) {
     if (u.includes("walled")) return ok("User-agent: *\nDisallow: /\n");
     if (u.includes("gone")) throw Object.assign(new Error("fetch failed"), { cause: { code: "ENOTFOUND" } });
     if (u.includes("blocked")) throw Object.assign(new TypeError("fetch failed"), { cause: { code: "ECONNREFUSED" } });
-    return { ok: false, status: 404, text: async () => "" };
+    return { ok: false, status: 404, headers: noHeaders, text: async () => "" };
   }
+  if (u.includes("redir-meta")) return redirect("http://169.254.169.254/latest/");
+  if (u.includes("redir-ok")) return redirect("https://loopdental.example/");
   if (u.includes("loopdental")) return ok("<html><h1>Loop Dental</h1><p>Call us</p></html>");
   if (u.includes("booked")) return ok('<a href="https://www.zocdoc.com/practice/x">Book online</a>');
   if (u.includes("gone")) throw Object.assign(new Error("fetch failed"), { cause: { code: "ENOTFOUND" } });
+  if (u.includes("blocked")) throw Object.assign(new TypeError("fetch failed"), { cause: { code: "ECONNREFUSED" } });
   throw new Error("unexpected url " + u);
 };
 
@@ -77,11 +87,26 @@ await t("robots.txt parsing: '*' Disallow / blocks; other agents or paths don't"
 });
 await t("checkSite: none / ok-no-booking / booking / broken", async () => {
   assert.equal((await checkSite("")).website_status, "none");
-  assert.deepEqual((await checkSite("https://loopdental.example/", { fetchImpl: mockFetch })).online_booking, "no");
-  assert.equal((await checkSite("https://booked.example/", { fetchImpl: mockFetch })).online_booking, "yes");
-  assert.equal((await checkSite("https://gone.example/", { fetchImpl: mockFetch })).website_status, "broken (ENOTFOUND)");
-  assert.equal((await checkSite("https://walled.example/", { fetchImpl: mockFetch })).website_status, "unchecked (robots.txt)");
-  assert.match((await checkSite("https://blocked.example/", { fetchImpl: mockFetch })).website_status, /^unchecked \(network: ECONNREFUSED\)/);
+  const o = { fetchImpl: mockFetch, lookup: mockLookup };
+  assert.deepEqual((await checkSite("https://loopdental.example/", o)).online_booking, "no");
+  assert.equal((await checkSite("https://booked.example/", o)).online_booking, "yes");
+  assert.equal((await checkSite("https://gone.example/", o)).website_status, "broken (ENOTFOUND)");
+  assert.equal((await checkSite("https://walled.example/", o))._check, "robots");
+  assert.equal((await checkSite("https://walled.example/", o)).website_status, "unchecked (robots.txt)");
+  assert.match((await checkSite("https://blocked.example/", o)).website_status, /^unchecked \(network: ECONNREFUSED\)/);
+});
+await t("approved destinations: private/loopback/metadata hosts and redirects to them are refused, public redirects followed", async () => {
+  const o = { fetchImpl: mockFetch, lookup: mockLookup };
+  for (const ip of ["127.0.0.1", "10.1.2.3", "172.20.0.1", "192.168.1.1", "169.254.169.254", "100.64.0.1", "::1", "fd00::1", "::ffff:127.0.0.1"]) assert.equal(isPrivateIp(ip), true, ip);
+  assert.equal(isPrivateIp("93.184.216.34"), false);
+  assert.match(await destinationProblem("http://localhost:8080/", mockLookup), /non-public/);
+  assert.match(await destinationProblem("ftp://x.example/", mockLookup), /scheme/);
+  assert.match(await destinationProblem("https://intranet.example/", mockLookup), /private/);
+  assert.equal(await destinationProblem("https://loopdental.example/", mockLookup), "");
+  const meta = await checkSite("https://redir-meta.example/", o);
+  assert.equal(meta._check, "redirect"); assert.match(meta.website_status, /redirect to private address 169\.254\.169\.254/);
+  assert.equal((await checkSite("https://redir-ok.example/", o)).website_status, "ok");
+  assert.equal((await checkSite("https://intranet.example/", o))._check, "redirect");
 });
 await t("toCsv quotes commas and quotes", () => {
   const csv = toCsv([{ name: 'A, "B"', rank: 1 }]);
@@ -91,7 +116,7 @@ await t("toCsv quotes commas and quotes", () => {
 const out = mkdtempSync(join(tmpdir(), "t02-"));
 let res;
 await t("run end-to-end (mocked): ranked CSV + receipt + task-02.log, pitchable rows first on ties, $0", async () => {
-  res = await run({ city: "Chicago", region: "IL", type: "dentist", out: join(out, "task-02-lists"), fetchImpl: mockFetch, log: () => {}, now: new Date("2026-12-05T12:00:00Z") });
+  res = await run({ city: "Chicago", region: "IL", type: "dentist", out: join(out, "task-02-lists"), fetchImpl: mockFetch, lookup: mockLookup, log: () => {}, now: new Date("2026-12-05T12:00:00Z") });
   assert.ok(res.csvPath.endsWith("chicago-dentist-2026-12-05.csv"));
   assert.deepEqual(res.rows.map(r => [r.name, r.distress_score]),
     [["Lakeview Smiles", 5], ["Aardvark Dental", 5], ["Gone Dental", 5], ["Loop Dental", 2], ["Booked Up Dental", 0], ["Walled Dental", 0]]);
@@ -99,14 +124,27 @@ await t("run end-to-end (mocked): ranked CSV + receipt + task-02.log, pitchable 
   assert.match(logTxt, /6 rows ->/); assert.match(logTxt, /1\. \[5\] Lakeview Smiles/);
   assert.ok(res.rows.every(r => r.rating === "" && r.review_count === "" && r.last_review_date === ""));
   const rc = JSON.parse(readFileSync(res.receiptPath, "utf8"));
-  assert.equal(rc.costUsd, 0); assert.equal(rc.llmCalls, 0); assert.equal(rc.rows, 6); assert.equal(rc.warning, undefined); assert.match(rc.attribution, /OpenStreetMap/);
+  assert.equal(rc.costUsd, 0); assert.equal(rc.llmCalls, 0); assert.equal(rc.rows, 6); assert.equal(rc.warning, undefined);
+  assert.deepEqual(rc.siteChecks, { withWebsite: 4, budget: 300, attempted: 4, ok: 2, robotsSkipped: 1, networkFailed: 0, httpError: 0,
+    deadDomain: 1, destinationBlocked: 0, overBudget: 0, off: 0 });
+  assert.equal(rc.signals.rating, "not observed"); assert.equal(rc.signals.lastReviewDate, "not observed"); assert.match(rc.attribution, /OpenStreetMap/);
 });
 
 await t("receipt warns when most homepage checks hit network errors (sandboxed run)", async () => {
   const blockedFetch = async (u, o) => /nominatim|interpreter/.test(String(u)) ? mockFetch(u, o) : (() => { throw Object.assign(new TypeError("fetch failed"), { cause: { code: "ECONNREFUSED" } }); })();
-  const r = await run({ city: "Chicago", region: "IL", out: join(out, "b"), fetchImpl: blockedFetch, log: () => {}, logFile: join(out, "b.log") });
-  assert.match(r.receipt.warning, /outbound HTTP is probably blocked/);
-  assert.ok(r.rows.filter(x => x.website).every(x => x.distress_score === 0 && /^unchecked/.test(x.website_status)));
+  const r = await run({ city: "Chicago", region: "IL", out: join(out, "b"), fetchImpl: blockedFetch, lookup: mockLookup, log: () => {}, logFile: join(out, "b.log") });
+  assert.match(r.receipt.warning, /homepage fetch attempts failed on network errors/);
+  assert.equal(r.receipt.siteChecks.networkFailed, 3); assert.equal(r.receipt.siteChecks.deadDomain, 1);   // gone.* fails DNS first
+  assert.ok(r.rows.filter(x => x.website && x.name !== "Gone Dental").every(x => x.distress_score === 0 && /^unchecked/.test(x.website_status)));
+});
+
+await t("site checks have their own budget (separate from --limit); most pitchable sites checked first", async () => {
+  const r = await run({ city: "Chicago", region: "IL", out: join(out, "c"), fetchImpl: mockFetch, lookup: mockLookup, log: () => {},
+    logFile: join(out, "c.log"), maxSiteChecks: 2, limit: 0 });
+  assert.equal(r.receipt.siteChecks.attempted, 2); assert.equal(r.receipt.siteChecks.overBudget, 2);
+  const over = r.rows.filter(x => /over site-check budget 2/.test(x.website_status)).map(x => x.name).sort();
+  assert.deepEqual(over, ["Gone Dental", "Walled Dental"]);   // no phone / no street -> least pitchable, skipped
+  assert.ok(r.rows.filter(x => /budget/.test(x.website_status)).every(x => x.distress_score === 0));
 });
 
 // Contract with TASK-03's mapper (antfarm PR #4). Runs when that file sits beside this folder.
